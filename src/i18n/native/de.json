@@ -1,0 +1,20 @@
+{
+  "tray.open": "Öffnen",
+  "tray.refresh": "Aktualisieren",
+  "tray.refreshUnavailable": "Aktualisieren (derzeit nicht möglich)",
+  "tray.settings": "Einstellungen",
+  "tray.quit": "Beenden",
+  "window.settings": "Einstellungen",
+  "provider.codex": "Codex",
+  "provider.claude-code": "Claude Code",
+  "limit.900": "15-Minuten-Limit",
+  "limit.18000": "5-Stunden-Limit",
+  "limit.604800": "7-Tage-Limit",
+  "limit.primary": "primäres Limit",
+  "limit.secondary": "sekundäres Limit",
+  "alerts.low": "{provider}: {limit} wird knapp.",
+  "alerts.critical": "{provider}: {limit} ist kritisch.",
+  "alerts.exhausted": "{provider}: {limit} ist aufgebraucht.",
+  "terminal.fiveHour": "5 Std.: {value} % übrig",
+  "terminal.sevenDay": "7 T.: {value} % übrig"
+}

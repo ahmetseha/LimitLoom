@@ -1,0 +1,16 @@
+[package]
+name = "claude-bridge"
+description = "Reads the Claude Code status line contract and stores one sanitized observation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "limitloom-claude-bridge"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true

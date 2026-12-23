@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-finish-measurement"
+description = "Enables the finish_measurement command without any pre-configured scope."
+commands.allow = ["finish_measurement"]
+
+[[permission]]
+identifier = "deny-finish-measurement"
+description = "Denies the finish_measurement command without any pre-configured scope."
+commands.deny = ["finish_measurement"]

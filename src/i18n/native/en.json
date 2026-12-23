@@ -1,0 +1,20 @@
+{
+  "tray.open": "Open",
+  "tray.refresh": "Refresh",
+  "tray.refreshUnavailable": "Refresh (not available right now)",
+  "tray.settings": "Settings",
+  "tray.quit": "Quit",
+  "window.settings": "Settings",
+  "provider.codex": "Codex",
+  "provider.claude-code": "Claude Code",
+  "limit.900": "15-minute limit",
+  "limit.18000": "5-hour limit",
+  "limit.604800": "7-day limit",
+  "limit.primary": "primary limit",
+  "limit.secondary": "secondary limit",
+  "alerts.low": "{provider}: {limit} is running low.",
+  "alerts.critical": "{provider}: {limit} is critical.",
+  "alerts.exhausted": "{provider}: {limit} is used up.",
+  "terminal.fiveHour": "5h: {value}% left",
+  "terminal.sevenDay": "7d: {value}% left"
+}

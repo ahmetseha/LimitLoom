@@ -1,0 +1,8 @@
+{
+  "name": "Limitloom",
+  "publisher": "Seha Studio",
+  "links": {
+    "codexDocs": "https://developers.openai.com/codex/app-server/",
+    "claudeStatusLineDocs": "https://code.claude.com/docs/en/statusline"
+  }
+}

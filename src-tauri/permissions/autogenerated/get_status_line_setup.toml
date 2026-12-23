@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-status-line-setup"
+description = "Enables the get_status_line_setup command without any pre-configured scope."
+commands.allow = ["get_status_line_setup"]
+
+[[permission]]
+identifier = "deny-get-status-line-setup"
+description = "Denies the get_status_line_setup command without any pre-configured scope."
+commands.deny = ["get_status_line_setup"]

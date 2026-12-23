@@ -1,0 +1,241 @@
+{
+  "number": {
+    "lessThan": "{{value}} altında"
+  },
+  "time": {
+    "now": "Şimdi",
+    "lessThanMinute": "1 dakikadan az"
+  },
+  "quota": {
+    "remaining": "{{value}} kaldı",
+    "used": "{{value}} kullanıldı",
+    "resetsIn": "{{duration}} sonra yenilenir",
+    "resetsInMoments": "1 dakikadan az sürede yenilenir",
+    "resetsInDays_one": "{{count}} gün sonra yenilenir",
+    "resetsInDays_other": "{{count}} gün sonra yenilenir",
+    "resetsInDaysAndHours_one": "{{count}} gün {{hours}} sonra yenilenir",
+    "resetsInDaysAndHours_other": "{{count}} gün {{hours}} sonra yenilenir",
+    "resetsAt": "Yenilenme: {{date}}",
+    "resetUnknown": "Yenilenme zamanı bildirilmedi",
+    "primaryLimit": "Birincil limit",
+    "secondaryLimit": "İkincil limit",
+    "exactValue": "Tam değer: {{value}}",
+    "lastReading": "Son ölçüm: {{age}}. Güncel değer bilinmiyor."
+  },
+  "risk": {
+    "low": "Az kaldı",
+    "critical": "Kritik",
+    "exhausted": "Tükendi"
+  },
+  "windowState": {
+    "stale": "Eski veri",
+    "resetPending": "Yeni veri bekleniyor",
+    "resetPendingReason": "Yenilenme zamanı geçti. Yeni değer henüz bildirilmedi.",
+    "unknown": "Değer yok",
+    "unknownReason": "Kaynak bu limit için bir yüzde bildirmedi.",
+    "invalid": "Geçersiz değer",
+    "invalidReason": "Kaynak anlaşılamayan bir değer bildirdi."
+  },
+  "panel": {
+    "refresh": "Yenile",
+    "settings": "Ayarlar",
+    "back": "Geri",
+    "showDetails": "{{provider}} ayrıntıları",
+    "moreGroups_one": "{{count}} limit grubu daha",
+    "moreGroups_other": "{{count}} limit grubu daha",
+    "emptyTitle": "Henüz bağlı bir araç yok",
+    "emptyText": "Limitlerini burada görmek için Codex veya Claude Code’u bağla.",
+    "openConnections": "Bağlantıları aç",
+    "loading": "Limitler okunuyor…",
+    "noGroups": "Kaynak bu hesap için limit bildirmedi.",
+    "storageProblem": "Kayıtlı ayarlar açılamadı. Geçici olarak varsayılanlar kullanılıyor."
+  },
+  "source": {
+    "title": "Kaynak",
+    "lastReading": "Son ölçüm",
+    "lastAttempt": "Son deneme",
+    "never": "Henüz yok",
+    "checkAgain": "Son kaydı kontrol et",
+    "refreshNow": "Şimdi yenile",
+    "setUp": "Kurulum adımlarını aç"
+  },
+  "providers": {
+    "codex": {
+      "name": "Codex",
+      "source": "Yerel Codex CLI (App Server)",
+      "connect": "Codex limitlerini göster",
+      "explanation": "Limitloom, bilgisayarındaki Codex CLI’ı arka planda başlatır ve yalnızca oturum türünü ve limitleri okur. Model isteği göndermez. Hesap bilgisi ve ölçümler kaydedilmez. Bağlantıyı kapattığında süreç sonlanır."
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "source": "Claude Code durum satırı (son bildirilen)",
+      "connect": "Claude Code limitlerini göster",
+      "explanation": "Claude Code çalışırken durum satırına limit bilgisi iletebilir. Küçük bir yardımcı program bu veriden yalnızca iki yüzdeyi ve yenilenme zamanlarını ayırıp bilgisayarında tek bir dosyada tutar. Bağlantıyı kapattığında dosya silinir.",
+      "staleHint": "Limitloom Claude Code’u kendisi sorgulayamaz. Yeni değer, Claude Code’u kullandığında gelir.",
+      "waiting": "Claude Code’dan veri bekleniyor. İlk yanıttan sonra durum satırı limitleri iletebilir."
+    }
+  },
+  "issues": {
+    "cliNotFound": "{{provider}} bulunamadı. Kurulu olduğundan emin ol, sonra yeniden dene.",
+    "cliStartFailed": "{{provider}} başlatılamadı. Kurulumu onarıp yeniden dene.",
+    "cliIncompatible": "Kurulu {{provider}} sürümü limit bilgisini desteklemiyor. Güncelleyip yeniden dene.",
+    "signInRequired": "{{provider}} oturumu açık değil. {{provider}} içinde oturum açıp yeniden dene.",
+    "unsupportedAccount": "Bu oturum türünün abonelik limiti yok. Limitler yalnızca ChatGPT ile açılan oturumlarda görünür.",
+    "providerUnavailable": "Limitler şu an alınamıyor. Bağlantı daha sonra yeniden denenecek.",
+    "timeout": "{{provider}} zamanında yanıt vermedi. Yeniden denenecek.",
+    "connectionLost": "{{provider}} bağlantısı koptu. Yeniden bağlanılacak.",
+    "invalidResponse": "{{provider}} anlaşılamayan bir yanıt verdi. Yeniden denenecek.",
+    "bridgeUnavailable": "Yerel kayıt dosyası izlenemiyor. Yeniden denenecek."
+  },
+  "measurement": {
+    "start": "Ölçümü başlat",
+    "finish": "Bitir",
+    "dismiss": "Kapat",
+    "running": "Ölçüm: {{duration}}",
+    "finished": "Ölçüm bitti: {{duration}}",
+    "unavailable": "Ölçüm için güncel bir değer gerekiyor.",
+    "pointsUsed_one": "{{points}} yüzde puanı kullanıldı",
+    "pointsUsed_other": "{{points}} yüzde puanı kullanıldı",
+    "localStream": "Yerel oturumlardan bildirilen değişim",
+    "readings": "İki ölçüm: {{range}}",
+    "startReading": "Başlangıç değeri: {{age}}",
+    "note": "Aynı hesabı kullanan diğer oturumlar da farkı etkileyebilir. Özet kaydedilmez, uygulamadan çıkınca silinir.",
+    "noNewReading": "Henüz yeni ölçüm yok",
+    "periodChanged": "Limit yenilendi, fark hesaplanamaz",
+    "connectionChanged": "Bağlantı değişti, fark hesaplanamaz",
+    "wentBackwards": "Çelişkili ölçümler, fark hesaplanamaz",
+    "stale": "Son ölçüm eski, fark kesin değil",
+    "missing": "Kaynak bu limiti artık bildirmiyor"
+  },
+  "errors": {
+    "invalidInput": "Bu değer kullanılamaz. Önceki ayar korundu.",
+    "conflict": "Ayar başka bir pencerede değişti. Güncel değer gösteriliyor.",
+    "storageUnavailable": "Kayıtlı ayarlar açılamadığı için değişiklik yapılamıyor.",
+    "saveFailed": "Kaydedilemedi. Önceki ayar korundu.",
+    "notAllowed": "Bu işlem şu an yapılamıyor.",
+    "unknownProvider": "Bu kaynak artık yok.",
+    "refreshTooSoon": "Az önce yenilendi. Birkaç saniye sonra yeniden dene.",
+    "nothingToMeasure": "Ölçüm için güncel bir değer yok.",
+    "bridgeUnavailable": "Yerel kayıt dosyası kullanımda. Yeniden dene.",
+    "systemRefused": "Windows bu değişikliğe izin vermedi.",
+    "updatesNotConfigured": "Bu sürümde güncelleme kapalı.",
+    "updateFailed": "Güncelleme tamamlanamadı. Kurulu sürüm değişmedi.",
+    "shuttingDown": "Limitloom yanıt vermiyor. Uygulamayı yeniden başlat."
+  },
+  "boot": {
+    "title": "Limitloom açılamadı",
+    "retry": "Yeniden dene"
+  },
+  "settings": {
+    "navigation": "Ayar bölümleri",
+    "sections": {
+      "general": "Genel",
+      "connections": "Bağlantılar",
+      "appearance": "Görünüm",
+      "notifications": "Bildirimler",
+      "privacy": "Gizlilik",
+      "about": "Hakkında"
+    }
+  },
+  "general": {
+    "language": "Dil",
+    "systemLanguage": "Windows ile aynı",
+    "autostart": "Windows oturumu açılınca başlat",
+    "autostartHint": "Panel açılmaz, simge sistem tepsisinde bekler.",
+    "reset": "Ayarları sıfırla",
+    "resetHint": "Dil, tema, bildirim ve sıralama varsayılana döner. Bağlantılar açık kalır."
+  },
+  "appearance": {
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistem",
+      "black": "Siyah",
+      "light": "Açık"
+    },
+    "valueMode": "Yüzde gösterimi",
+    "valueModes": {
+      "remaining": "Kalan",
+      "used": "Kullanılan"
+    },
+    "valueModeHint": "Uyarılar her iki görünümde de kalan hakka göre belirlenir."
+  },
+  "notifications": {
+    "enable": "Limit azaldığında bildir",
+    "enableHint": "Her eşik için dönem başına bir bildirim gelir. Eski veriler bildirim oluşturmaz.",
+    "low": "Az kaldı eşiği (kalan %)",
+    "critical": "Kritik eşik (kalan %)",
+    "thresholdRule": "Kritik eşik 0’dan büyük, az kaldı eşiğinden küçük olmalı. Az kaldı eşiği 100’ün altında kalmalı.",
+    "quietHours": "Sessiz saatler",
+    "quietHoursHint": "Bu saatlerde bildirim gelmez ve sonradan da toplu gönderilmez.",
+    "from": "Başlangıç",
+    "to": "Bitiş"
+  },
+  "connections": {
+    "found": "Bu bilgisayarda bulundu",
+    "notFound": "Bu bilgisayarda bulunamadı",
+    "detect": "Yeniden ara",
+    "moveUp": "{{provider}} öğesini yukarı taşı",
+    "help": "Belgeyi aç",
+    "setupTitle": "Durum satırını bağla",
+    "setupIntro": "Limitloom Claude Code ayarlarını kendisi değiştirmez. Aşağıdaki metni kendin eklersin.",
+    "setupNew": "Durum satırın yoksa bunu ~/.claude/settings.json dosyasına ekle:",
+    "setupExisting": "Kendi durum satırı betiğin varsa onu değiştirme",
+    "setupBash": "Bash betiğinde girdiyi input=$(cat) ile okuduktan sonra bu satırı ekle. Kendi çıktın aynı kalır.",
+    "setupPowerShell": "PowerShell betiğinde girdiyi $payload = [Console]::In.ReadToEnd() ile okuduktan sonra bu satırı ekle.",
+    "setupRemove": "Kaldırmak için: önce eklediğin satırı veya statusLine bölümünü sil, sonra bağlantıyı burada kapat.",
+    "helperMissing": "Yardımcı program kurulumda bulunamadı. Limitloom’u yeniden kur.",
+    "shellAny": "Git Bash ve PowerShell",
+    "shellGitBash": "Git Bash kuruluysa",
+    "shellPowerShell": "Git Bash yoksa (PowerShell)",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "restart": "Yerel ölçümü sıfırla",
+    "restartHint": "Başka bir Claude hesabına geçtiysen kullan. Önceki hesabın değerleri silinir."
+  },
+  "privacy": {
+    "intro": "Limitloom’un hesabı, sunucusu veya takip servisi yok. Bağladığın araçlar kendi sağlayıcılarıyla internet üzerinden konuşabilir.",
+    "savedTitle": "Bu bilgisayarda saklanan",
+    "savedPreferences": "Ayarların ve hangi bağlantıların açık olduğu",
+    "savedAlerts": "Aynı uyarıyı tekrarlamamak için dönem bilgisi, dönem bitene kadar",
+    "savedClaude": "Claude Code bağlıysa son iki yüzde ve yenilenme zamanları",
+    "memoryTitle": "Yalnızca bellekte tutulan",
+    "memoryText": "Codex limitleri ve ölçüm özetleri. Uygulamadan çıkınca silinir.",
+    "neverTitle": "Hiç okunmayan veya saklanmayan",
+    "neverText": "Sohbetler, istemler, parolalar, tarayıcı çerezleri ve API anahtarları.",
+    "clear": "Yerel verileri temizle",
+    "clearHint": "Ayarlar, bağlantılar, uyarı kayıtları ve son Claude Code ölçümü silinir, otomatik başlatma kapanır.",
+    "clearKeeps": "Codex ve Claude Code hesapların ile onların kendi ayarları değişmez. Claude Code ayarına eklediğin durum satırını kendin silmelisin.",
+    "cleared": "Yerel veriler temizlendi."
+  },
+  "recovery": {
+    "damaged": "Ayar veritabanı okunamıyor.",
+    "newer": "Ayarlar daha yeni bir Limitloom sürümüyle kaydedilmiş. Güncel sürümü kurarsan korunur.",
+    "unavailable": "Ayar veritabanına şu an erişilemiyor. Uygulamayı yeniden başlatmayı dene.",
+    "replace": "Boş ayarlarla devam et",
+    "replaceHint": "Mevcut dosya silinmez, yanında farklı bir adla saklanır."
+  },
+  "about": {
+    "version": "Sürüm {{version}}",
+    "description": "Codex ve Claude Code limitlerini sistem tepsisinde gösteren açık kaynaklı bir araç.",
+    "independent": "OpenAI ve Anthropic ile bağlantısı yoktur.",
+    "license": "MIT lisansı · {{publisher}}",
+    "updatesOff": "Bu sürümde otomatik güncelleme kapalı. Doğrulanmış bir yayın adresi ve imza anahtarı gerekiyor.",
+    "checkUpdates": "Güncelleme ara",
+    "upToDate": "Limitloom güncel.",
+    "updateAvailable": "Yeni bir sürüm var.",
+    "install": "İndir ve kur"
+  },
+  "dialog": {
+    "cancel": "Vazgeç"
+  },
+  "firstRun": {
+    "title": "Limitloom’u kur",
+    "intro": "Hangi aracın limitlerini görmek istediğini seç. Birini bağlaman yeterli, ikisini de sonraya bırakabilirsin.",
+    "alerts": "Bildirimler",
+    "finish": "Kurulumu bitir",
+    "doneTitle": "Limitloom sistem tepsisinde",
+    "doneText": "Simge görev çubuğunun sağında, saatin yanında durur. Görünmüyorsa oradaki yukarı oka tıkla ve simgeyi görev çubuğuna sürükle.",
+    "openPanel": "Paneli aç",
+    "stay": "Ayarlara geç"
+  }
+}

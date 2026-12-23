@@ -1,0 +1,139 @@
+@import "tailwindcss" source(none);
+@source "../../**/*.{ts,tsx}";
+@import "./tokens.css";
+
+/* Tailwind only knows the semantic roles. The default palette does not exist. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-raised: var(--color-surface-raised);
+  --color-separator: var(--color-separator);
+  --color-control: var(--color-control-border);
+  --color-ink: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-on-accent: var(--color-on-accent);
+  --color-track: var(--color-meter-track);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+
+  --spacing: 0.25rem;
+  --radius-*: initial;
+  --radius-surface: 0.75rem;
+  --radius-control: 0.375rem;
+  --radius-track: 0.125rem;
+  --shadow-*: initial;
+
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, monospace;
+  --text-*: initial;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1rem;
+  --text-title: 0.9375rem;
+  --text-title--line-height: 1.25rem;
+  --text-value: 1rem;
+  --text-value--line-height: 1.25rem;
+  --text-page: 1.25rem;
+  --text-page--line-height: 1.625rem;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    scrollbar-color: var(--color-control-border) transparent;
+    scrollbar-width: thin;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-gap);
+  }
+
+  .boot-fallback {
+    padding: 1rem;
+  }
+}
+
+@layer components {
+  .meter {
+    position: relative;
+    height: var(--meter-height);
+    border-radius: 2px;
+    background: var(--color-meter-track);
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--meter-fill);
+  }
+
+  .meter[data-tone="low"] .meter-fill {
+    background: var(--meter-fill-low);
+  }
+
+  .meter[data-tone="critical"] .meter-fill {
+    background: var(--meter-fill-critical);
+  }
+
+  .meter-mark {
+    position: absolute;
+    inset-block-start: calc((var(--meter-height) - var(--meter-mark-height)) / 2);
+    width: var(--meter-mark-width);
+    height: var(--meter-mark-height);
+    margin-inline-start: calc(var(--meter-mark-width) / -2);
+    background: var(--color-text);
+    outline: 1px solid var(--color-surface);
+  }
+
+  .meter-stale {
+    height: var(--meter-height);
+    background: repeating-linear-gradient(
+      to right,
+      var(--color-control-border) 0 6px,
+      transparent 6px 10px
+    );
+    background-size: 100% 2px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    .meter,
+    .meter-stale {
+      border: 1px solid CanvasText;
+    }
+
+    .meter-fill,
+    .meter-mark,
+    .meter-stale {
+      forced-color-adjust: none;
+    }
+  }
+}

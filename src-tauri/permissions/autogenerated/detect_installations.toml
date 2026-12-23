@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-detect-installations"
+description = "Enables the detect_installations command without any pre-configured scope."
+commands.allow = ["detect_installations"]
+
+[[permission]]
+identifier = "deny-detect-installations"
+description = "Denies the detect_installations command without any pre-configured scope."
+commands.deny = ["detect_installations"]

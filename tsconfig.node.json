@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "allowJs": true,
+    "checkJs": false,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc-node.tsbuildinfo"
+  },
+  "include": ["vite.config.ts", "playwright.config.ts", "tests/e2e"]
+}

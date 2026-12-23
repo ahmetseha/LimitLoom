@@ -1,0 +1,241 @@
+{
+  "number": {
+    "lessThan": "weniger als {{value}}"
+  },
+  "time": {
+    "now": "Gerade eben",
+    "lessThanMinute": "Unter 1 Min."
+  },
+  "quota": {
+    "remaining": "{{value}} übrig",
+    "used": "{{value}} verbraucht",
+    "resetsIn": "Zurücksetzung in {{duration}}",
+    "resetsInMoments": "Zurücksetzung in weniger als 1 Min.",
+    "resetsInDays_one": "Zurücksetzung in {{count}} Tag",
+    "resetsInDays_other": "Zurücksetzung in {{count}} Tagen",
+    "resetsInDaysAndHours_one": "Zurücksetzung in {{count}} Tag {{hours}}",
+    "resetsInDaysAndHours_other": "Zurücksetzung in {{count}} Tagen {{hours}}",
+    "resetsAt": "Zurücksetzung: {{date}}",
+    "resetUnknown": "Zeitpunkt der Zurücksetzung nicht gemeldet",
+    "primaryLimit": "Primäres Limit",
+    "secondaryLimit": "Sekundäres Limit",
+    "exactValue": "Genauer Wert: {{value}}",
+    "lastReading": "Letzte Messung: {{age}}. Der aktuelle Wert ist unbekannt."
+  },
+  "risk": {
+    "low": "Gering",
+    "critical": "Kritisch",
+    "exhausted": "Aufgebraucht"
+  },
+  "windowState": {
+    "stale": "Veraltet",
+    "resetPending": "Neue Daten werden erwartet",
+    "resetPendingReason": "Der Zeitpunkt der Zurücksetzung ist vorbei. Ein neuer Wert wurde noch nicht gemeldet.",
+    "unknown": "Kein Wert",
+    "unknownReason": "Die Quelle hat für dieses Limit keinen Prozentwert gemeldet.",
+    "invalid": "Ungültiger Wert",
+    "invalidReason": "Die Quelle hat einen unplausiblen Wert gemeldet."
+  },
+  "panel": {
+    "refresh": "Aktualisieren",
+    "settings": "Einstellungen",
+    "back": "Zurück",
+    "showDetails": "Details zu {{provider}}",
+    "moreGroups_one": "{{count}} weitere Limitgruppe",
+    "moreGroups_other": "{{count}} weitere Limitgruppen",
+    "emptyTitle": "Noch kein Werkzeug verbunden",
+    "emptyText": "Verbinde Codex oder Claude Code, um deine Limits hier zu sehen.",
+    "openConnections": "Verbindungen öffnen",
+    "loading": "Limits werden gelesen …",
+    "noGroups": "Die Quelle hat für dieses Konto keine Limits gemeldet.",
+    "storageProblem": "Gespeicherte Einstellungen konnten nicht geöffnet werden. Vorerst gelten die Standardwerte."
+  },
+  "source": {
+    "title": "Quelle",
+    "lastReading": "Letzte Messung",
+    "lastAttempt": "Letzter Versuch",
+    "never": "Noch keine",
+    "checkAgain": "Letzten Eintrag prüfen",
+    "refreshNow": "Jetzt aktualisieren",
+    "setUp": "Einrichtung öffnen"
+  },
+  "providers": {
+    "codex": {
+      "name": "Codex",
+      "source": "Lokale Codex CLI (App Server)",
+      "connect": "Codex-Limits anzeigen",
+      "explanation": "Limitloom startet die Codex CLI auf deinem Computer im Hintergrund und liest nur die Anmeldeart und die Limits. Es werden keine Modellanfragen gesendet. Kontodaten und Messwerte werden nicht gespeichert. Beim Ausschalten wird der Prozess beendet."
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "source": "Claude Code-Statuszeile (zuletzt gemeldet)",
+      "connect": "Claude Code-Limits anzeigen",
+      "explanation": "Während Claude Code läuft, kann es Limits an seine Statuszeile übergeben. Ein kleines Hilfsprogramm behält daraus nur die zwei Prozentwerte und Zeitpunkte in einer Datei auf deinem Computer. Beim Ausschalten wird die Datei gelöscht.",
+      "staleHint": "Limitloom kann Claude Code nicht selbst abfragen. Ein neuer Wert kommt, wenn du Claude Code verwendest.",
+      "waiting": "Warten auf Claude Code. Nach der ersten Antwort kann die Statuszeile Limits melden."
+    }
+  },
+  "issues": {
+    "cliNotFound": "{{provider}} wurde nicht gefunden. Prüfe die Installation und versuche es erneut.",
+    "cliStartFailed": "{{provider}} konnte nicht gestartet werden. Repariere die Installation und versuche es erneut.",
+    "cliIncompatible": "Die installierte Version von {{provider}} unterstützt keine Limitdaten. Aktualisiere sie und versuche es erneut.",
+    "signInRequired": "{{provider}} ist abgemeldet. Melde dich dort an und versuche es erneut.",
+    "unsupportedAccount": "Diese Anmeldeart hat keine Abo-Limits. Limits gibt es nur bei Anmeldung mit ChatGPT.",
+    "providerUnavailable": "Limits sind gerade nicht verfügbar. Ein weiterer Versuch folgt später.",
+    "timeout": "{{provider}} hat nicht rechtzeitig geantwortet. Ein weiterer Versuch folgt.",
+    "connectionLost": "Die Verbindung zu {{provider}} wurde getrennt. Sie wird wiederhergestellt.",
+    "invalidResponse": "{{provider}} hat eine unverständliche Antwort gesendet. Ein weiterer Versuch folgt.",
+    "bridgeUnavailable": "Der lokale Eintrag kann nicht überwacht werden. Ein weiterer Versuch folgt."
+  },
+  "measurement": {
+    "start": "Messung starten",
+    "finish": "Beenden",
+    "dismiss": "Schließen",
+    "running": "Messung: {{duration}}",
+    "finished": "Gemessen: {{duration}}",
+    "unavailable": "Für eine Messung wird ein aktueller Wert benötigt.",
+    "pointsUsed_one": "{{points}} Prozentpunkt verbraucht",
+    "pointsUsed_other": "{{points}} Prozentpunkte verbraucht",
+    "localStream": "Von lokalen Sitzungen gemeldete Änderung",
+    "readings": "Zwei Messwerte: {{range}}",
+    "startReading": "Startwert: {{age}}",
+    "note": "Andere Sitzungen desselben Kontos können die Differenz beeinflussen. Diese Übersicht wird nicht gespeichert und geht beim Beenden verloren.",
+    "noNewReading": "Noch kein neuer Messwert",
+    "periodChanged": "Limit zurückgesetzt, nicht vergleichbar",
+    "connectionChanged": "Verbindung geändert, nicht vergleichbar",
+    "wentBackwards": "Widersprüchliche Messwerte, nicht vergleichbar",
+    "stale": "Letzter Messwert veraltet, keine verlässliche Differenz",
+    "missing": "Die Quelle meldet dieses Limit nicht mehr"
+  },
+  "errors": {
+    "invalidInput": "Dieser Wert ist nicht möglich. Die vorherige Einstellung bleibt.",
+    "conflict": "Die Einstellung wurde in einem anderen Fenster geändert. Der aktuelle Wert wird angezeigt.",
+    "storageUnavailable": "Änderungen sind nicht möglich, weil gespeicherte Einstellungen nicht geöffnet werden konnten.",
+    "saveFailed": "Speichern fehlgeschlagen. Die vorherige Einstellung bleibt.",
+    "notAllowed": "Das ist gerade nicht möglich.",
+    "unknownProvider": "Diese Quelle existiert nicht mehr.",
+    "refreshTooSoon": "Gerade erst aktualisiert. Versuche es in ein paar Sekunden erneut.",
+    "nothingToMeasure": "Es gibt keinen aktuellen Wert für eine Messung.",
+    "bridgeUnavailable": "Der lokale Eintrag wird verwendet. Versuche es erneut.",
+    "systemRefused": "Windows hat diese Änderung nicht zugelassen.",
+    "updatesNotConfigured": "Updates sind in dieser Version deaktiviert.",
+    "updateFailed": "Das Update wurde nicht abgeschlossen. Die installierte Version bleibt unverändert.",
+    "shuttingDown": "Limitloom antwortet nicht. Starte die App neu."
+  },
+  "boot": {
+    "title": "Limitloom konnte nicht geöffnet werden",
+    "retry": "Erneut versuchen"
+  },
+  "settings": {
+    "navigation": "Einstellungsbereiche",
+    "sections": {
+      "general": "Allgemein",
+      "connections": "Verbindungen",
+      "appearance": "Darstellung",
+      "notifications": "Benachrichtigungen",
+      "privacy": "Datenschutz",
+      "about": "Info"
+    }
+  },
+  "general": {
+    "language": "Sprache",
+    "systemLanguage": "Wie Windows",
+    "autostart": "Bei der Windows-Anmeldung starten",
+    "autostartHint": "Das Panel bleibt geschlossen, das Symbol wartet im Infobereich.",
+    "reset": "Einstellungen zurücksetzen",
+    "resetHint": "Sprache, Design, Benachrichtigungen und Reihenfolge werden auf Standard gesetzt. Verbindungen bleiben aktiv."
+  },
+  "appearance": {
+    "theme": "Design",
+    "themes": {
+      "system": "System",
+      "black": "Schwarz",
+      "light": "Hell"
+    },
+    "valueMode": "Prozentwerte zeigen",
+    "valueModes": {
+      "remaining": "Rest",
+      "used": "Verbrauch"
+    },
+    "valueModeHint": "Warnungen richten sich in beiden Ansichten nach dem Rest."
+  },
+  "notifications": {
+    "enable": "Bei knappem Limit benachrichtigen",
+    "enableHint": "Eine Benachrichtigung pro Schwelle und Zeitraum. Veraltete Daten lösen keine aus.",
+    "low": "Schwelle „Gering“ (% übrig)",
+    "critical": "Schwelle „Kritisch“ (% übrig)",
+    "thresholdRule": "Die kritische Schwelle muss über 0 und unter der Schwelle „Gering“ liegen, diese unter 100.",
+    "quietHours": "Ruhezeiten",
+    "quietHoursHint": "In dieser Zeit kommen keine Benachrichtigungen, auch nicht nachträglich.",
+    "from": "Von",
+    "to": "Bis"
+  },
+  "connections": {
+    "found": "Auf diesem Computer gefunden",
+    "notFound": "Auf diesem Computer nicht gefunden",
+    "detect": "Erneut suchen",
+    "moveUp": "{{provider}} nach oben verschieben",
+    "help": "Dokumentation öffnen",
+    "setupTitle": "Statuszeile verbinden",
+    "setupIntro": "Limitloom ändert deine Claude Code-Einstellungen nicht. Du fügst den folgenden Text selbst ein.",
+    "setupNew": "Ohne vorhandene Statuszeile füge dies in ~/.claude/settings.json ein:",
+    "setupExisting": "Vorhandenes Statuszeilen-Skript behalten",
+    "setupBash": "Füge diese Zeile im Bash-Skript nach input=$(cat) ein. Deine eigene Ausgabe bleibt gleich.",
+    "setupPowerShell": "Füge diese Zeile im PowerShell-Skript nach $payload = [Console]::In.ReadToEnd() ein.",
+    "setupRemove": "Zum Entfernen zuerst die eingefügte Zeile oder den Abschnitt statusLine löschen, dann die Verbindung hier ausschalten.",
+    "helperMissing": "Das Hilfsprogramm fehlt in dieser Installation. Installiere Limitloom neu.",
+    "shellAny": "Git Bash und PowerShell",
+    "shellGitBash": "Falls Git Bash installiert ist",
+    "shellPowerShell": "Ohne Git Bash (PowerShell)",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "restart": "Lokalen Messwert zurücksetzen",
+    "restartHint": "Nach dem Wechsel zu einem anderen Claude-Konto verwenden. Werte des vorherigen Kontos werden gelöscht."
+  },
+  "privacy": {
+    "intro": "Limitloom hat kein Konto, keinen Server und kein Tracking. Verbundene Werkzeuge können selbst mit ihren Anbietern kommunizieren.",
+    "savedTitle": "Auf diesem Computer gespeichert",
+    "savedPreferences": "Deine Einstellungen und aktive Verbindungen",
+    "savedAlerts": "Angaben zum Zeitraum gegen doppelte Warnungen, bis er endet",
+    "savedClaude": "Bei verbundenem Claude Code die letzten zwei Prozentwerte und Zeitpunkte",
+    "memoryTitle": "Nur im Arbeitsspeicher",
+    "memoryText": "Codex-Limits und Messübersichten. Sie verschwinden beim Beenden.",
+    "neverTitle": "Nie gelesen oder gespeichert",
+    "neverText": "Unterhaltungen, Prompts, Passwörter, Browser-Cookies und API-Schlüssel.",
+    "clear": "Lokale Daten löschen",
+    "clearHint": "Löscht Einstellungen, Verbindungen, Warnungseinträge und den letzten Claude Code-Messwert und schaltet den Autostart aus.",
+    "clearKeeps": "Deine Konten bei Codex und Claude Code sowie deren Einstellungen bleiben unverändert. Die in Claude Code eingefügte Statuszeile entfernst du selbst.",
+    "cleared": "Lokale Daten wurden gelöscht."
+  },
+  "recovery": {
+    "damaged": "Die Einstellungsdatenbank ist nicht lesbar.",
+    "newer": "Die Einstellungen stammen von einer neueren Limitloom-Version. Installiere diese, um sie zu behalten.",
+    "unavailable": "Auf die Einstellungsdatenbank kann gerade nicht zugegriffen werden. Starte die App neu.",
+    "replace": "Mit leeren Einstellungen fortfahren",
+    "replaceHint": "Die vorhandene Datei wird nicht gelöscht, sondern unter anderem Namen daneben aufbewahrt."
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "description": "Ein Open-Source-Werkzeug, das Codex- und Claude Code-Limits im Infobereich zeigt.",
+    "independent": "Keine Verbindung zu OpenAI oder Anthropic.",
+    "license": "MIT-Lizenz · {{publisher}}",
+    "updatesOff": "Automatische Updates sind in dieser Version aus. Sie benötigen eine geprüfte Adresse und einen Signaturschlüssel.",
+    "checkUpdates": "Nach Updates suchen",
+    "upToDate": "Limitloom ist aktuell.",
+    "updateAvailable": "Eine neue Version ist verfügbar.",
+    "install": "Herunterladen und installieren"
+  },
+  "dialog": {
+    "cancel": "Abbrechen"
+  },
+  "firstRun": {
+    "title": "Limitloom einrichten",
+    "intro": "Wähle, welche Limits du sehen möchtest. Eines genügt, du kannst auch beide später verbinden.",
+    "alerts": "Benachrichtigungen",
+    "finish": "Einrichtung abschließen",
+    "doneTitle": "Limitloom ist im Infobereich",
+    "doneText": "Das Symbol sitzt rechts in der Taskleiste neben der Uhr. Falls es fehlt, klicke dort auf den Pfeil nach oben und ziehe das Symbol in die Taskleiste.",
+    "openPanel": "Panel öffnen",
+    "stay": "Zu den Einstellungen"
+  }
+}

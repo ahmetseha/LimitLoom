@@ -1,0 +1,110 @@
+/*
+ * Single source of every visual value: primitives -> semantic roles -> component aliases.
+ * A theme is one `[data-theme]` block that defines all semantic roles.
+ * `npm run check` verifies completeness and contrast.
+ */
+:root {
+  /* Primitives */
+  --ink-950: #08090a;
+  --ink-900: #101214;
+  --ink-850: #191c1f;
+  --ink-800: #292d31;
+  --ink-750: #343c40;
+  --ink-500: #777e85;
+  --ink-300: #b0b7ba;
+  --ink-50: #f3f4f2;
+  --paper-0: #ffffff;
+  --paper-50: #f3f5f5;
+  --paper-100: #eef1f1;
+  --paper-200: #dce1e0;
+  --paper-250: #d7e0df;
+  --paper-600: #667479;
+  --paper-700: #526166;
+  --paper-950: #182022;
+  --teal-300: #80d7cb;
+  --teal-700: #006f65;
+  --teal-950: #092c28;
+  --amber-300: #eeb76f;
+  --amber-700: #875200;
+  --red-300: #ff8d87;
+  --red-700: #b33432;
+  --blue-300: #8fbfff;
+  --blue-700: #175fc2;
+
+  /* Component sizes and motion */
+  --meter-height: 6px;
+  --meter-mark-width: 2px;
+  --meter-mark-height: 12px;
+  --focus-width: 2px;
+  --focus-gap: 2px;
+  --icon-size: 1rem;
+  --icon-button-size: 2rem;
+  --bar-height: 3rem;
+  --motion-fast: 120ms;
+}
+
+/* Component colors. They resolve where a theme is set, also inside a page. */
+[data-theme] {
+  --meter-fill: var(--color-accent);
+  --meter-fill-low: var(--color-warning);
+  --meter-fill-critical: var(--color-danger);
+}
+
+[data-theme="black"] {
+  color-scheme: dark;
+  --color-canvas: var(--ink-950);
+  --color-surface: var(--ink-900);
+  --color-surface-raised: var(--ink-850);
+  --color-separator: var(--ink-800);
+  --color-control-border: var(--ink-500);
+  --color-text: var(--ink-50);
+  --color-text-muted: var(--ink-300);
+  --color-accent: var(--teal-300);
+  --color-on-accent: var(--teal-950);
+  --color-meter-track: var(--ink-750);
+  --color-warning: var(--amber-300);
+  --color-danger: var(--red-300);
+  --color-focus: var(--blue-300);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: var(--paper-50);
+  --color-surface: var(--paper-0);
+  --color-surface-raised: var(--paper-100);
+  --color-separator: var(--paper-200);
+  --color-control-border: var(--paper-600);
+  --color-text: var(--paper-950);
+  --color-text-muted: var(--paper-700);
+  --color-accent: var(--teal-700);
+  --color-on-accent: var(--paper-0);
+  --color-meter-track: var(--paper-250);
+  --color-warning: var(--amber-700);
+  --color-danger: var(--red-700);
+  --color-focus: var(--blue-700);
+}
+
+/* System colors win over every theme in high contrast mode. */
+@media (forced-colors: active) {
+  [data-theme] {
+    --color-canvas: Canvas;
+    --color-surface: Canvas;
+    --color-surface-raised: Canvas;
+    --color-separator: CanvasText;
+    --color-control-border: ButtonText;
+    --color-text: CanvasText;
+    --color-text-muted: CanvasText;
+    --color-accent: Highlight;
+    --color-on-accent: HighlightText;
+    --color-meter-track: Canvas;
+    --color-warning: Highlight;
+    --color-danger: Highlight;
+    --color-focus: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}

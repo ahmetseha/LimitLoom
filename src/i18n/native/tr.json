@@ -1,0 +1,20 @@
+{
+  "tray.open": "Aç",
+  "tray.refresh": "Yenile",
+  "tray.refreshUnavailable": "Yenile (şu an kullanılamıyor)",
+  "tray.settings": "Ayarlar",
+  "tray.quit": "Çıkış",
+  "window.settings": "Ayarlar",
+  "provider.codex": "Codex",
+  "provider.claude-code": "Claude Code",
+  "limit.900": "15 dakikalık limit",
+  "limit.18000": "5 saatlik limit",
+  "limit.604800": "7 günlük limit",
+  "limit.primary": "birincil limit",
+  "limit.secondary": "ikincil limit",
+  "alerts.low": "{provider}: {limit} azaldı.",
+  "alerts.critical": "{provider}: {limit} kritik seviyede.",
+  "alerts.exhausted": "{provider}: {limit} tükendi.",
+  "terminal.fiveHour": "5 sa: %{value} kaldı",
+  "terminal.sevenDay": "7 g: %{value} kaldı"
+}

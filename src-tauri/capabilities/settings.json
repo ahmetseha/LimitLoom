@@ -1,0 +1,27 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "Changes preferences, connections and local data.",
+  "windows": ["settings"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-get-state",
+    "allow-surface-ready",
+    "allow-save-preferences",
+    "allow-reset-preferences",
+    "allow-set-connection-enabled",
+    "allow-restart-connection",
+    "allow-detect-installations",
+    "allow-get-status-line-setup",
+    "allow-clear-local-data",
+    "allow-replace-storage",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-get-app-info",
+    "allow-check-for-update",
+    "allow-install-update",
+    "allow-open-link",
+    "allow-show-panel"
+  ]
+}

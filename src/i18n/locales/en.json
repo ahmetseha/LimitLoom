@@ -1,0 +1,241 @@
+{
+  "number": {
+    "lessThan": "less than {{value}}"
+  },
+  "time": {
+    "now": "Just now",
+    "lessThanMinute": "Less than 1 min"
+  },
+  "quota": {
+    "remaining": "{{value}} left",
+    "used": "{{value}} used",
+    "resetsIn": "Resets in {{duration}}",
+    "resetsInMoments": "Resets in less than 1 min",
+    "resetsInDays_one": "Resets in {{count}} day",
+    "resetsInDays_other": "Resets in {{count}} days",
+    "resetsInDaysAndHours_one": "Resets in {{count}} day {{hours}}",
+    "resetsInDaysAndHours_other": "Resets in {{count}} days {{hours}}",
+    "resetsAt": "Resets {{date}}",
+    "resetUnknown": "Reset time not reported",
+    "primaryLimit": "Primary limit",
+    "secondaryLimit": "Secondary limit",
+    "exactValue": "Exact value: {{value}}",
+    "lastReading": "Last reading: {{age}}. The current value is unknown."
+  },
+  "risk": {
+    "low": "Low",
+    "critical": "Critical",
+    "exhausted": "Used up"
+  },
+  "windowState": {
+    "stale": "Stale data",
+    "resetPending": "Waiting for new data",
+    "resetPendingReason": "The reset time has passed. No new value has been reported yet.",
+    "unknown": "No value",
+    "unknownReason": "The source did not report a percentage for this limit.",
+    "invalid": "Invalid value",
+    "invalidReason": "The source reported a value that makes no sense."
+  },
+  "panel": {
+    "refresh": "Refresh",
+    "settings": "Settings",
+    "back": "Back",
+    "showDetails": "{{provider}} details",
+    "moreGroups_one": "{{count}} more limit group",
+    "moreGroups_other": "{{count}} more limit groups",
+    "emptyTitle": "No tool connected yet",
+    "emptyText": "Connect Codex or Claude Code to see your limits here.",
+    "openConnections": "Open connections",
+    "loading": "Reading limits…",
+    "noGroups": "The source reported no limits for this account.",
+    "storageProblem": "Saved settings could not be opened. Defaults are used for now."
+  },
+  "source": {
+    "title": "Source",
+    "lastReading": "Last reading",
+    "lastAttempt": "Last attempt",
+    "never": "Not yet",
+    "checkAgain": "Check last record",
+    "refreshNow": "Refresh now",
+    "setUp": "Open setup steps"
+  },
+  "providers": {
+    "codex": {
+      "name": "Codex",
+      "source": "Local Codex CLI (App Server)",
+      "connect": "Show Codex limits",
+      "explanation": "Limitloom starts the Codex CLI on your computer in the background and only reads the sign-in type and the limits. It sends no model requests. Account details and readings are not saved. Switching the connection off ends the process."
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "source": "Claude Code status line (last reported)",
+      "connect": "Show Claude Code limits",
+      "explanation": "While it runs, Claude Code can pass limit data to its status line. A small helper keeps only the two percentages and reset times in one file on your computer. Switching the connection off deletes that file.",
+      "staleHint": "Limitloom cannot query Claude Code itself. A new value arrives when you use Claude Code.",
+      "waiting": "Waiting for Claude Code. The status line can report limits after the first response."
+    }
+  },
+  "issues": {
+    "cliNotFound": "{{provider}} was not found. Make sure it is installed, then try again.",
+    "cliStartFailed": "{{provider}} could not be started. Repair the installation and try again.",
+    "cliIncompatible": "The installed {{provider}} version does not support limit data. Update it and try again.",
+    "signInRequired": "{{provider}} is signed out. Sign in there and try again.",
+    "unsupportedAccount": "This sign-in type has no subscription limits. Limits are only available when signed in with ChatGPT.",
+    "providerUnavailable": "Limits are not available right now. Another attempt follows later.",
+    "timeout": "{{provider}} did not answer in time. Another attempt follows.",
+    "connectionLost": "The connection to {{provider}} was lost. It will be restored.",
+    "invalidResponse": "{{provider}} sent an answer that could not be understood. Another attempt follows.",
+    "bridgeUnavailable": "The local record cannot be watched. Another attempt follows."
+  },
+  "measurement": {
+    "start": "Start measurement",
+    "finish": "Finish",
+    "dismiss": "Close",
+    "running": "Measuring: {{duration}}",
+    "finished": "Measured: {{duration}}",
+    "unavailable": "A measurement needs a current value.",
+    "pointsUsed_one": "{{points}} percentage point used",
+    "pointsUsed_other": "{{points}} percentage points used",
+    "localStream": "Change reported by local sessions",
+    "readings": "Two readings: {{range}}",
+    "startReading": "Starting value: {{age}}",
+    "note": "Other sessions of the same account can affect the difference. This summary is not saved and is lost when you quit.",
+    "noNewReading": "No new reading yet",
+    "periodChanged": "Limit reset, not comparable",
+    "connectionChanged": "Connection changed, not comparable",
+    "wentBackwards": "Conflicting readings, not comparable",
+    "stale": "Last reading is stale, no reliable difference",
+    "missing": "The source no longer reports this limit"
+  },
+  "errors": {
+    "invalidInput": "This value cannot be used. The previous setting was kept.",
+    "conflict": "The setting changed in another window. The current value is shown.",
+    "storageUnavailable": "Changes are not possible because saved settings could not be opened.",
+    "saveFailed": "Could not be saved. The previous setting was kept.",
+    "notAllowed": "This is not possible right now.",
+    "unknownProvider": "This source no longer exists.",
+    "refreshTooSoon": "Refreshed a moment ago. Try again in a few seconds.",
+    "nothingToMeasure": "There is no current value to measure.",
+    "bridgeUnavailable": "The local record is in use. Try again.",
+    "systemRefused": "Windows did not allow this change.",
+    "updatesNotConfigured": "Updates are switched off in this build.",
+    "updateFailed": "The update did not complete. The installed version is unchanged.",
+    "shuttingDown": "Limitloom is not responding. Restart the app."
+  },
+  "boot": {
+    "title": "Limitloom could not open",
+    "retry": "Try again"
+  },
+  "settings": {
+    "navigation": "Settings sections",
+    "sections": {
+      "general": "General",
+      "connections": "Connections",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "privacy": "Privacy",
+      "about": "About"
+    }
+  },
+  "general": {
+    "language": "Language",
+    "systemLanguage": "Same as Windows",
+    "autostart": "Start when I sign in to Windows",
+    "autostartHint": "The panel stays closed and the icon waits in the system tray.",
+    "reset": "Reset settings",
+    "resetHint": "Language, theme, notifications and order return to their defaults. Connections stay on."
+  },
+  "appearance": {
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "black": "Black",
+      "light": "Light"
+    },
+    "valueMode": "Percentages show",
+    "valueModes": {
+      "remaining": "Remaining",
+      "used": "Used"
+    },
+    "valueModeHint": "Warnings always depend on what is left, in both views."
+  },
+  "notifications": {
+    "enable": "Notify me when a limit runs low",
+    "enableHint": "One notification per threshold and period. Stale data never triggers one.",
+    "low": "Low threshold (% left)",
+    "critical": "Critical threshold (% left)",
+    "thresholdRule": "The critical threshold must be above 0 and below the low threshold, which must be below 100.",
+    "quietHours": "Quiet hours",
+    "quietHoursHint": "No notifications during these hours, and none are delivered later.",
+    "from": "From",
+    "to": "To"
+  },
+  "connections": {
+    "found": "Found on this computer",
+    "notFound": "Not found on this computer",
+    "detect": "Search again",
+    "moveUp": "Move {{provider}} up",
+    "help": "Open documentation",
+    "setupTitle": "Connect the status line",
+    "setupIntro": "Limitloom never changes your Claude Code settings. You add the text below yourself.",
+    "setupNew": "If you have no status line yet, add this to ~/.claude/settings.json:",
+    "setupExisting": "Keep your existing status line script",
+    "setupBash": "In a Bash script, add this line after reading the input with input=$(cat). Your own output stays the same.",
+    "setupPowerShell": "In a PowerShell script, add this line after $payload = [Console]::In.ReadToEnd().",
+    "setupRemove": "To remove it, delete the line or the statusLine section you added, then switch the connection off here.",
+    "helperMissing": "The helper is missing from this installation. Reinstall Limitloom.",
+    "shellAny": "Git Bash and PowerShell",
+    "shellGitBash": "If Git Bash is installed",
+    "shellPowerShell": "Without Git Bash (PowerShell)",
+    "copy": "Copy",
+    "copied": "Copied",
+    "restart": "Reset local reading",
+    "restartHint": "Use this after switching to another Claude account. Values of the previous account are deleted."
+  },
+  "privacy": {
+    "intro": "Limitloom has no account, server or tracking. The tools you connect may talk to their own providers over the internet.",
+    "savedTitle": "Saved on this computer",
+    "savedPreferences": "Your settings and which connections are on",
+    "savedAlerts": "Period details that prevent repeated alerts, until the period ends",
+    "savedClaude": "With Claude Code connected, the last two percentages and reset times",
+    "memoryTitle": "Kept in memory only",
+    "memoryText": "Codex limits and measurement summaries. They are gone when you quit.",
+    "neverTitle": "Never read or saved",
+    "neverText": "Conversations, prompts, passwords, browser cookies and API keys.",
+    "clear": "Clear local data",
+    "clearHint": "Deletes settings, connections, alert records and the last Claude Code reading, and turns off automatic start.",
+    "clearKeeps": "Your Codex and Claude Code accounts and their own settings stay unchanged. Remove the status line you added to Claude Code yourself.",
+    "cleared": "Local data was cleared."
+  },
+  "recovery": {
+    "damaged": "The settings database cannot be read.",
+    "newer": "The settings were saved by a newer Limitloom version. Install that version to keep them.",
+    "unavailable": "The settings database is not accessible right now. Try restarting the app.",
+    "replace": "Continue with empty settings",
+    "replaceHint": "The existing file is not deleted. It is kept next to the new one under another name."
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "description": "An open source tool that shows Codex and Claude Code limits in the system tray.",
+    "independent": "Not affiliated with OpenAI or Anthropic.",
+    "license": "MIT license · {{publisher}}",
+    "updatesOff": "Automatic updates are off in this build. They need a verified release address and signing key.",
+    "checkUpdates": "Check for updates",
+    "upToDate": "Limitloom is up to date.",
+    "updateAvailable": "A new version is available.",
+    "install": "Download and install"
+  },
+  "dialog": {
+    "cancel": "Cancel"
+  },
+  "firstRun": {
+    "title": "Set up Limitloom",
+    "intro": "Choose which limits you want to see. One is enough, and you can leave both for later.",
+    "alerts": "Notifications",
+    "finish": "Finish setup",
+    "doneTitle": "Limitloom is in the system tray",
+    "doneText": "The icon sits at the right end of the taskbar next to the clock. If you cannot see it, click the up arrow there and drag the icon onto the taskbar.",
+    "openPanel": "Open panel",
+    "stay": "Go to settings"
+  }
+}
