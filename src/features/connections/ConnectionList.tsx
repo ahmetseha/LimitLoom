@@ -1,18 +1,20 @@
 import { useEffect } from "react";
-import type { ConnectionMethod, ProviderView } from "@/bridge/contract";
+import type { ProviderView } from "@/bridge/contract";
 import type { HelpLink } from "@/bridge/gateway";
 import { useAppState, useGateway } from "@/bridge/react";
 import { Button } from "@/design/atoms/Button";
 import { IconButton } from "@/design/atoms/IconButton";
-import { LabeledSwitch } from "@/design/molecules/fields";
-import { SettingsGroup } from "@/design/templates/SettingsLayout";
-import { issueText, providerName, providerText } from "@/i18n/labels";
+import { ConnectionRow, ConnectionTable } from "@/design/organisms/ConnectionRow";
+import { providerName, providerText } from "@/i18n/labels";
 import { useTexts } from "@/i18n/react";
+import { describeConnection, type Step } from "./describe";
 import { StatusLineGuide } from "./StatusLineGuide";
+import { useStatusLine } from "./useStatusLine";
 
 type Run = (action: () => Promise<unknown>) => Promise<boolean>;
 
-const HELP: Record<ConnectionMethod, HelpLink> = { localCli: "codexDocs", statusLine: "claudeStatusLineDocs" };
+/** Official page of each tool: installation and documentation. */
+const HELP: Record<string, HelpLink> = { codex: "codexDocs", "claude-code": "claudeStatusLineDocs", antigravity: "antigravityCli" };
 
 export function ConnectionList({ run, sortable = false }: { run: Run; sortable?: boolean }) {
   const { providers, preferences, preferencesVersion } = useAppState();
@@ -20,7 +22,11 @@ export function ConnectionList({ run, sortable = false }: { run: Run; sortable?:
 
   useEffect(() => {
     // Looks for files only. No tool is started.
-    void gateway.detectInstallations().catch(() => undefined);
+    const detect = () => void gateway.detectInstallations().catch(() => undefined);
+    detect();
+    // The user may come back from an installation.
+    window.addEventListener("focus", detect);
+    return () => window.removeEventListener("focus", detect);
   }, [gateway]);
 
   const ids = providers.map((provider) => provider.descriptor.id);
@@ -29,41 +35,82 @@ export function ConnectionList({ run, sortable = false }: { run: Run; sortable?:
       const providerOrder = ids.with(index - 1, ids[index]!).with(index, ids[index - 1]!);
       return gateway.savePreferences({ ...preferences, providerOrder }, preferencesVersion);
     });
-  return providers.map((provider, index) => (
-    <Connection key={provider.descriptor.id} provider={provider} run={run} onMoveUp={sortable && index > 0 ? () => void moveUp(index) : undefined} />
-  ));
+  return (
+    <ConnectionTable>
+      {providers.map((provider, index) => (
+        <Connection key={provider.descriptor.id} provider={provider} run={run} onMoveUp={sortable && index > 0 ? () => void moveUp(index) : undefined} />
+      ))}
+    </ConnectionTable>
+  );
 }
 
 function Connection({ provider, run, onMoveUp }: { provider: ProviderView; run: Run; onMoveUp: (() => void) | undefined }) {
   const { t } = useTexts();
   const gateway = useGateway();
-  const { id, method } = provider.descriptor;
+  const { setup, reload } = useStatusLine(provider);
+  const { id } = provider.descriptor;
   const name = providerName(t, id);
+  const { step, guide, ...model } = describeConnection(provider, setup, t);
+  const help = HELP[id];
+
+  const connect = async () => {
+    await gateway.setConnectionEnabled(id, true);
+    await reload();
+  };
+  const steps: Record<Step, { label: string; action: () => Promise<unknown> }> = {
+    connect: { label: t("connections.connect"), action: connect },
+    signIn: { label: providerText(t, id, "signIn") ?? t("source.signIn"), action: () => gateway.signIn(id) },
+    cancel: { label: t("connections.cancel"), action: () => gateway.cancelSignIn(id) },
+    install: { label: t("connections.install"), action: async () => help && gateway.openLink(help) },
+    retry: { label: t("boot.retry"), action: () => gateway.restartConnection(id) },
+  };
+  const next = step && steps[step];
+
   return (
-    <SettingsGroup>
-      <div className="flex items-center gap-2">
-        <h2 className="m-0 flex-1 text-title font-semibold">{name}</h2>
-        <span className="text-small text-muted">{t(provider.installed ? "connections.found" : "connections.notFound")}</span>
-        {onMoveUp && <IconButton icon="up" label={t("connections.moveUp", { provider: name })} onPress={onMoveUp} />}
-      </div>
-      <LabeledSwitch
-        label={providerText(t, id, "connect") ?? name}
-        hint={providerText(t, id, "explanation")}
-        value={provider.enabled}
-        onChange={(enabled) => void run(() => gateway.setConnectionEnabled(id, enabled))}
-      />
-      {provider.issue && <p role="status">{issueText(t, provider.issue.code, name)}</p>}
-      {method === "statusLine" && provider.enabled && <StatusLineGuide providerId={id} run={run} />}
-      <div className="-ms-3 flex flex-wrap">
-        <Button variant="quiet" onPress={() => void run(() => gateway.openLink(HELP[method]))}>
-          {t("connections.help")}
-        </Button>
-        {!provider.installed && (
-          <Button variant="quiet" onPress={() => void run(() => gateway.detectInstallations())}>
-            {t("connections.detect")}
-          </Button>
-        )}
-      </div>
-    </SettingsGroup>
+    <ConnectionRow
+      name={name}
+      {...model}
+      reorder={onMoveUp && <IconButton icon="up" label={t("connections.moveUp", { provider: name })} onPress={onMoveUp} />}
+      actions={
+        <>
+          {step === "install" && (
+            <Button variant="quiet" title={name} onPress={() => void run(() => (provider.enabled ? gateway.restartConnection(id) : gateway.detectInstallations()))}>
+              {t("connections.detect")}
+            </Button>
+          )}
+          {provider.enabled && step !== "cancel" && (
+            <Button variant="quiet" title={name} onPress={() => void run(() => gateway.setConnectionEnabled(id, false))}>
+              {t("connections.disconnect")}
+            </Button>
+          )}
+          {next && (
+            // Several tools can be connected, so every button says which one it is for.
+            <Button variant={step === "cancel" ? "secondary" : "primary"} title={name} onPress={() => void run(next.action)}>
+              {next.label}
+            </Button>
+          )}
+        </>
+      }
+      moreLabel={t("connections.how")}
+      more={
+        <>
+          <p>{providerText(t, id, "explanation")}</p>
+          {setup && <p className="text-small text-muted select-text">{t("connections.settingsFile", { file: setup.settingsFile })}</p>}
+          {setup && provider.enabled && (
+            <div className="grid justify-items-start gap-2">
+              <p className="text-small text-muted">{t("connections.restartHint")}</p>
+              <Button onPress={() => void run(() => gateway.restartConnection(id))}>{t("connections.restart")}</Button>
+            </div>
+          )}
+          {help && (
+            <Button variant="quiet" title={name} onPress={() => void run(() => gateway.openLink(help))}>
+              {t("connections.help")}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {setup && guide && <StatusLineGuide snippets={setup[guide]} kind={guide} />}
+    </ConnectionRow>
   );
 }

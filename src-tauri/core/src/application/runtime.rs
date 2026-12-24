@@ -102,6 +102,8 @@ pub struct Application {
     engine: Engine,
     providers: HashMap<String, Arc<dyn Provider>>,
     sources: HashMap<String, Box<dyn Source>>,
+    sign_ins: HashMap<String, (u64, Box<dyn SignIn>)>,
+    next_sign_in: u64,
     stopping: Vec<JoinHandle<()>>,
     storage: Option<Box<dyn Storage>>,
     saved_alerts: Vec<(AlertPeriod, Risk)>,
@@ -144,6 +146,8 @@ impl Application {
                 .map(|provider| (provider.descriptor().id, provider))
                 .collect(),
             sources: HashMap::new(),
+            sign_ins: HashMap::new(),
+            next_sign_in: 1,
             stopping: Vec::new(),
             storage,
             clock: setup.clock,
@@ -180,6 +184,9 @@ impl Application {
         let running: Vec<_> = self.sources.drain().map(|(_, source)| source).collect();
         for source in running {
             self.stopping.extend(source.stop());
+        }
+        for (_, (_, sign_in)) in self.sign_ins.drain() {
+            self.stopping.extend(sign_in.stop());
         }
         for handle in self.stopping.drain(..) {
             let _ = handle.join();
@@ -347,7 +354,73 @@ impl Application {
             .engine
             .plan_connection(provider_id, enabled)
             .ok_or(AppErrorCode::UnknownProvider)?;
-        self.replace_connection(record)
+        let provider = self.providers.get(provider_id).cloned();
+        if enabled {
+            if !self.engine.is_enabled(provider_id) {
+                self.replace_connection(record)?;
+            }
+            provider.map_or(Ok(()), |provider| provider.install())
+        } else {
+            // Consent ends first. A leftover entry then does nothing.
+            self.replace_connection(record)?;
+            provider.map_or(Ok(()), |provider| provider.uninstall())
+        }
+    }
+
+    /// Runs the tool's own sign-in. Success starts the connection again.
+    pub fn sign_in(&mut self, provider_id: &str) -> Result<(), AppErrorCode> {
+        let provider = self
+            .providers
+            .get(provider_id)
+            .cloned()
+            .ok_or(AppErrorCode::UnknownProvider)?;
+        self.engine.begin_sign_in(provider_id)?;
+        let attempt = self.next_sign_in;
+        self.next_sign_in += 1;
+        let (queue, id) = (self.queue.clone(), provider_id.to_owned());
+        let events: SignInSink = Arc::new(move |event| {
+            let id = id.clone();
+            let task: Task = Box::new(move |app| app.signed_in(&id, attempt, event));
+            let _ = queue.send(Message::Run(task));
+        });
+        match provider.sign_in(events) {
+            Ok(sign_in) => {
+                self.sign_ins
+                    .insert(provider_id.to_owned(), (attempt, sign_in));
+            }
+            Err(_) => self.engine.end_sign_in(provider_id, true),
+        }
+        self.publish();
+        Ok(())
+    }
+
+    pub fn cancel_sign_in(&mut self, provider_id: &str) {
+        self.stop_sign_in(provider_id);
+        self.engine.end_sign_in(provider_id, false);
+        self.publish();
+    }
+
+    fn stop_sign_in(&mut self, provider_id: &str) {
+        if let Some((_, sign_in)) = self.sign_ins.remove(provider_id) {
+            self.stopping.extend(sign_in.stop());
+        }
+    }
+
+    fn signed_in(&mut self, provider_id: &str, attempt: u64, event: SignInEvent) {
+        let current = self.sign_ins.get(provider_id).map(|(id, _)| *id);
+        if current != Some(attempt) {
+            return;
+        }
+        let failed = match event {
+            SignInEvent::OpenBrowser(url) => !self.host.open_browser(&url),
+            SignInEvent::Finished { success } => {
+                !success || self.restart_connection(provider_id).is_err()
+            }
+        };
+        if failed {
+            self.stop_sign_in(provider_id);
+            self.engine.end_sign_in(provider_id, true);
+        }
     }
 
     /// Starts over without the previous reading, for example after a profile switch.
@@ -361,6 +434,8 @@ impl Application {
     }
 
     fn replace_connection(&mut self, record: ConnectionRecord) -> Result<(), AppErrorCode> {
+        self.stop_sign_in(&record.provider_id);
+        self.engine.end_sign_in(&record.provider_id, false);
         if let Some(provider) = self.providers.get(&record.provider_id) {
             provider.revoke()?;
         }
@@ -433,10 +508,17 @@ impl Application {
         for provider_id in running {
             self.disconnect(&provider_id);
         }
+        let signing_in: Vec<_> = self.sign_ins.keys().cloned().collect();
+        for provider_id in signing_in {
+            self.stop_sign_in(&provider_id);
+        }
         self.storage()?
             .clear()
             .map_err(|StorageFailed| AppErrorCode::SaveFailed)?;
         self.start_over();
+        for provider in self.providers.values() {
+            provider.uninstall()?;
+        }
         Ok(())
     }
 

@@ -17,16 +17,19 @@ Panel, settings, tray, alerts and measurement need no change. A provider consist
    "example": {
      "name": "Example",
      "source": "Local Example CLI",
-     "connect": "Show Example limits",
+     "summary": "One sentence shown before connecting.",
      "explanation": "What is started, read and stored."
    }
    ```
 
-   Optional: `staleHint`, `waiting`. Add `"provider.example": "Example"` to `src/i18n/native/{tr,en,de}.json` for notifications.
+   Optional: `signIn` (label of the sign-in button), `staleHint`, `waiting`. Add `"provider.example": "Example"` to `src/i18n/native/{tr,en,de}.json` for notifications.
 4. **Tests.** Recorded answers without personal data, and failures: signed out, timeout, invalid answer, account change. `src-tauri/core/tests/support/fake_codex.rs` shows a stand-in process.
+5. **Help link.** An address in `src/brand.json`, `build.rs`, the `Link` enum in `ipc/mod.rs`, `HelpLink` in `src/bridge/gateway.ts` and `HELP` in `src/features/connections/ConnectionList.tsx`.
 
-A new way to connect also needs a `ConnectionMethod` in `application/contract.rs`, `npm run types` and an entry in `HELP` in `src/features/connections/ConnectionList.tsx`.
+Optional parts of `Provider`: `sign_in` runs the tool's own sign-in (set `can_sign_in`), and `install` / `uninstall` change a tool's settings when the user connects or disconnects. Set `slow` if every reading starts a program.
 
-Rules: only documented interfaces, no reading of sign-in files or cookies, no paid requests, nothing starts before the user switches it on. Send `IdentityChanged` whenever values could belong to another account.
+A new way to connect also needs a `ConnectionMethod` in `application/contract.rs`, `npm run types` and a state in `src/features/connections/describe.ts`.
+
+Rules: only documented interfaces, no reading of sign-in files or cookies, no paid requests, nothing starts before the user connects it. Send `IdentityChanged` whenever values could belong to another account.
 
 `unfamiliar` in `src/test/fixtures.ts` is a permanent experiment with an unknown provider, three groups and one 15-minute window. It must keep working without texts of its own.

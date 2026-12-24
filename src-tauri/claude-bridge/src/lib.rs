@@ -5,6 +5,7 @@
 
 mod input;
 pub mod integration;
+pub mod settings;
 mod store;
 
 pub use input::{MAX_INPUT_BYTES, Reading, read_reading};

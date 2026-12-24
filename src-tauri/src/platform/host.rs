@@ -8,6 +8,7 @@ use limitloom_core::application::ports::{AlertItem, Host};
 use limitloom_core::domain::preferences::ThemePreference;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
+use tauri_plugin_opener::OpenerExt;
 
 use super::settings_window;
 use super::surface::{self, PANEL, SETTINGS};
@@ -50,6 +51,10 @@ impl Host for DesktopHost {
             .title(env!("BRAND_NAME"))
             .body(body.join("\n"))
             .show();
+    }
+
+    fn open_browser(&self, url: &str) -> bool {
+        self.0.opener().open_url(url, None::<&str>).is_ok()
     }
 }
 

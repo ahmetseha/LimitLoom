@@ -8,7 +8,8 @@ use std::time::{Duration, Instant};
 
 use claude_bridge::{Bridge, read_reading};
 use jiff::Timestamp;
-use limitloom_core::adapters::claude::{ClaudeProvider, LineTemplates};
+use limitloom_core::adapters::antigravity::AntigravityProvider;
+use limitloom_core::adapters::claude::{ClaudeProvider, HELPER, LineTemplates, Settings};
 use limitloom_core::adapters::clock::SystemClock;
 use limitloom_core::adapters::codex::{CodexProvider, Discovery};
 use limitloom_core::adapters::storage::SqliteStorage;
@@ -24,6 +25,9 @@ impl Host for SilentHost {
         self.0.lock().unwrap().push(state.clone());
     }
     fn notify(&self, _: &[AlertItem], _: Language) {}
+    fn open_browser(&self, url: &str) -> bool {
+        fs::write(home().join("opened"), url).is_ok()
+    }
 }
 
 struct App {
@@ -43,14 +47,20 @@ fn launch(root: &Path) -> App {
     if !executable.exists() {
         fs::copy(env!("CARGO_BIN_EXE_fake-codex"), &executable).unwrap();
     }
+    fs::copy(env!("CARGO_BIN_EXE_fake-agy"), binaries.join("agy.exe")).unwrap();
+    fs::write(root.join(HELPER), "never started").unwrap();
     let data = root.join("data");
     let published = Arc::new(Mutex::new(Vec::new()));
     let runtime = Runtime::start(Setup {
         providers: vec![
+            Arc::new(AntigravityProvider::new([binaries.clone()], &data)),
             Arc::new(CodexProvider::new(Discovery::new([binaries]), &data)),
-            Arc::new(ClaudeProvider::new(&data, root.join("helper.exe"), |_| {
-                LineTemplates::default()
-            })),
+            Arc::new(ClaudeProvider::new(
+                &data,
+                root.join(HELPER),
+                |_| LineTemplates::default(),
+                Settings::in_directory(root.join("user/.claude")),
+            )),
         ],
         storage: SqliteStorage::open(&data).map(|storage| Box::new(storage) as Box<dyn Storage>),
         clock: Arc::new(SystemClock::default()),
@@ -87,6 +97,10 @@ impl App {
         self.runtime
             .call(move |app| app.set_connection_enabled(id, enabled))
             .unwrap();
+    }
+
+    fn sign_in(&self, id: &'static str) {
+        self.runtime.call(move |app| app.sign_in(id)).unwrap();
     }
 
     fn close(self) -> PathBuf {
@@ -134,6 +148,19 @@ scenarios! {
     claude_observation_reaches_the_view: "",
     settings_survive_and_clearing_is_complete: "",
     damaged_storage_is_read_only_until_confirmed: "",
+    codex_sign_in_ends_with_a_reading: "signed-out",
+    codex_sign_in_can_fail_or_be_cancelled: "signed-out",
+    antigravity_reads_and_signs_in: "",
+    antigravity_failures_have_safe_codes: "",
+    claude_entry_follows_the_connection: "",
+}
+
+fn eventually(what: impl Fn() -> bool) {
+    let deadline = Instant::now() + Duration::from_secs(8);
+    while !what() {
+        assert!(Instant::now() < deadline);
+        thread::sleep(Duration::from_millis(10));
+    }
 }
 
 mod inner {
@@ -222,6 +249,166 @@ mod inner {
         app.wait("codex", |p| {
             p.status == ConnectionStatus::Missing && !p.installed
         });
+        app.close();
+    }
+
+    #[test]
+    #[ignore = "started by its scenario"]
+    fn codex_sign_in_ends_with_a_reading() {
+        let app = launch(&root());
+        app.enable("codex", true);
+        app.wait("codex", |p| p.status == ConnectionStatus::NeedsSignIn);
+        assert!(
+            !requests().contains("login"),
+            "only the user starts a sign-in"
+        );
+        app.sign_in("codex");
+        let provider = app.provider("codex");
+        assert_eq!(provider.operation, Operation::SigningIn);
+        assert!(!provider.can_refresh);
+        let again = app.runtime.call(|app| app.sign_in("codex"));
+        assert_eq!(again, Err(AppErrorCode::NotAllowed));
+        eventually(|| home().join("opened").exists());
+        fs::write(home().join("browser"), "ok").unwrap();
+        let provider = app.wait("codex", |p| !p.buckets.is_empty());
+        assert_eq!(provider.status, ConnectionStatus::Ready);
+        let published = serde_json::to_string(&*app.published.lock().unwrap()).unwrap();
+        assert!(!published.contains("auth.openai.com"));
+        app.close();
+        let log = requests();
+        assert_eq!(log.matches("start ").count(), log.matches("end").count());
+    }
+
+    #[test]
+    #[ignore = "started by its scenario"]
+    fn codex_sign_in_can_fail_or_be_cancelled() {
+        let app = launch(&root());
+        app.enable("codex", true);
+        app.wait("codex", |p| p.status == ConnectionStatus::NeedsSignIn);
+
+        app.sign_in("codex");
+        eventually(|| home().join("opened").exists());
+        app.runtime.post(|app| app.cancel_sign_in("codex"));
+        let provider = app.wait("codex", |p| p.operation == Operation::Idle);
+        assert_eq!(provider.issue.unwrap().code, IssueCode::SignInRequired);
+        eventually(|| requests().contains("account/login/cancel"));
+
+        fs::write(home().join("browser"), "no").unwrap();
+        app.sign_in("codex");
+        let provider = app.wait("codex", |p| p.operation == Operation::Idle);
+        assert_eq!(provider.issue.unwrap().code, IssueCode::SignInFailed);
+        assert_eq!(provider.status, ConnectionStatus::NeedsSignIn);
+
+        fs::write(home().join("scenario"), "wrong-page").unwrap();
+        fs::remove_file(home().join("opened")).unwrap();
+        fs::remove_file(home().join("browser")).unwrap();
+        app.sign_in("codex");
+        let provider = app.wait("codex", |p| p.operation == Operation::Idle);
+        assert_eq!(provider.issue.unwrap().code, IssueCode::SignInFailed);
+        assert!(!home().join("opened").exists());
+
+        // Quitting in the middle of a sign-in leaves nothing behind.
+        fs::write(home().join("scenario"), "signed-out").unwrap();
+        app.sign_in("codex");
+        eventually(|| home().join("opened").exists());
+        app.close();
+        let log = requests();
+        assert_eq!(log.matches("start ").count(), log.matches("end").count());
+    }
+
+    fn agy(state: &str) {
+        fs::write(home().join("agy"), state).unwrap();
+    }
+
+    #[test]
+    #[ignore = "started by its scenario"]
+    fn antigravity_reads_and_signs_in() {
+        let app = launch(&root());
+        agy("signed-out");
+        app.enable("antigravity", true);
+        app.wait("antigravity", |p| p.status == ConnectionStatus::NeedsSignIn);
+        app.sign_in("antigravity");
+        fs::write(home().join("browser"), "ok").unwrap();
+        let provider = app.wait("antigravity", |p| !p.buckets.is_empty());
+        assert_eq!(provider.status, ConnectionStatus::Ready);
+        assert_eq!(provider.buckets[0].windows[0].remaining_percent, Some(62.0));
+
+        agy("slow");
+        app.enable("antigravity", false);
+        app.enable("antigravity", true);
+        app.wait("antigravity", |p| p.operation == Operation::Loading);
+        thread::sleep(Duration::from_millis(300));
+        let started = Instant::now();
+        app.close();
+        assert!(started.elapsed() < Duration::from_secs(4));
+    }
+
+    #[test]
+    #[ignore = "started by its scenario"]
+    fn antigravity_failures_have_safe_codes() {
+        let app = launch(&root());
+        for (state, code) in [
+            ("old", IssueCode::CliIncompatible),
+            ("signed-out", IssueCode::SignInRequired),
+            ("offline", IssueCode::ProviderUnavailable),
+            ("garbage", IssueCode::InvalidResponse),
+        ] {
+            agy(state);
+            app.enable("antigravity", true);
+            let provider = app.wait("antigravity", |p| p.issue.is_some());
+            assert_eq!(provider.issue.unwrap().code, code, "{state}");
+            app.enable("antigravity", false);
+        }
+        let published = serde_json::to_string(&*app.published.lock().unwrap()).unwrap();
+        assert!(!published.contains("SECRET"));
+        app.close();
+    }
+
+    #[test]
+    #[ignore = "started by its scenario"]
+    fn claude_entry_follows_the_connection() {
+        let app = launch(&root());
+        let user = app.root.join("user/.claude");
+        let file = user.join("settings.json");
+        let state = || {
+            let setup = app.runtime.call(|app| app.status_line_setup("claude-code"));
+            setup.unwrap().state
+        };
+        assert!(!user.exists());
+        assert_eq!(state(), StatusLineState::Missing);
+        app.enable("claude-code", true);
+        assert_eq!(state(), StatusLineState::Installed);
+
+        // Pressing the button again repairs an entry without losing the reading.
+        fs::write(&file, "{}").unwrap();
+        app.enable("claude-code", true);
+        assert_eq!(state(), StatusLineState::Installed);
+        assert!(
+            Bridge::in_app_data(&app.root.join("data"))
+                .config()
+                .is_some()
+        );
+        app.runtime
+            .call(|app| app.restart_connection("claude-code"))
+            .unwrap();
+        assert_eq!(state(), StatusLineState::Installed);
+
+        app.enable("claude-code", false);
+        assert_eq!(fs::read_to_string(&file).unwrap(), "{}");
+        app.enable("claude-code", true);
+        app.runtime.call(|app| app.clear_local_data()).unwrap();
+        assert_eq!(state(), StatusLineState::Missing);
+
+        fs::write(
+            &file,
+            r#"{"statusLine":{"type":"command","command":"mine"}}"#,
+        )
+        .unwrap();
+        app.enable("claude-code", true);
+        assert_eq!(state(), StatusLineState::Foreign);
+        assert!(app.provider("claude-code").enabled);
+        fs::remove_file(app.root.join(HELPER)).unwrap();
+        assert_eq!(state(), StatusLineState::HelperMissing);
         app.close();
     }
 

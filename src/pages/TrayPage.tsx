@@ -77,7 +77,7 @@ export function TrayPage({ visible }: { visible: boolean }) {
             <IconButton
               icon="refresh"
               label={t("panel.refresh")}
-              busy={pullable.some((candidate) => candidate.operation !== "idle")}
+              busy={pullable.some((candidate) => candidate.operation === "loading" || candidate.operation === "refreshing")}
               disabled={!pullable.some((candidate) => candidate.canRefresh)}
               onPress={() => void run(() => gateway.refreshAll())}
             />

@@ -32,8 +32,8 @@ export function ProviderDetail({ provider, context, onRefresh, onOpenSettings }:
               <bdi>{bucket.title ?? bucket.id}</bdi>
             </h2>
           )}
-          {limitRows(provider, bucket, context, true).map(({ id: rowId, ...row }) => (
-            <LimitRow key={rowId} {...row} />
+          {limitRows(provider, bucket, context, true).map((row) => (
+            <LimitRow key={row.id} {...row} />
           ))}
         </section>
       ))}

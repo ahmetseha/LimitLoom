@@ -14,11 +14,17 @@ interface ProviderNoticeProps {
 /** The one thing worth saying about a source, with the one action that helps. */
 export function ProviderNotice({ provider, t, onRefresh, onOpenSettings }: ProviderNoticeProps) {
   const { issue, status, buckets, operation } = provider;
+  if (operation === "signingIn") return <p className="text-muted">{t("panel.signingIn")}</p>;
   if (issue) {
-    const action = !issue.retriesAutomatically && (
-      <Button disabled={!provider.canRefresh} onPress={onRefresh}>
-        {t("boot.retry")}
-      </Button>
+    const signIn = status === "needsSignIn" && provider.descriptor.canSignIn;
+    const action = signIn ? (
+      <Button onPress={onOpenSettings}>{t("source.signIn")}</Button>
+    ) : (
+      !issue.retriesAutomatically && (
+        <Button disabled={!provider.canRefresh} onPress={onRefresh}>
+          {t("boot.retry")}
+        </Button>
+      )
     );
     return <InlineNotice action={action}>{issueText(t, issue.code, providerName(t, provider.descriptor.id))}</InlineNotice>;
   }

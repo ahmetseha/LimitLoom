@@ -8,7 +8,7 @@ export function windowLabel(window: { slot: WindowSlot; durationSeconds: number 
   return window.slot === "primary" ? t("quota.primaryLimit") : t("quota.secondaryLimit");
 }
 
-type ProviderField = "name" | "source" | "connect" | "explanation" | "staleHint" | "waiting";
+type ProviderField = "name" | "source" | "signIn" | "summary" | "explanation" | "staleHint" | "waiting";
 
 /** Texts are found by provider id, so views never need to know a specific provider. */
 export function providerText(t: Translate, providerId: string, field: ProviderField): string | undefined {

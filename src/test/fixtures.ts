@@ -42,7 +42,7 @@ function bucket(id: string, short: number, weekly: number, shortReset: number, w
 
 function codex(short: number, weekly: number): ProviderView {
   return {
-    descriptor: { id: "codex", kind: "pull", method: "localCli", mainBucketId: "codex" },
+    descriptor: { id: "codex", kind: "pull", method: "localCli", canSignIn: true, mainBucketId: "codex" },
     enabled: true,
     installed: true,
     status: "ready",
@@ -59,7 +59,7 @@ function claude(short: number, weekly: number): ProviderView {
   const observedAt = at(-2 * MINUTE);
   const group = bucket("subscription", short, weekly, 36 * MINUTE, 5 * DAY);
   return {
-    descriptor: { id: "claude-code", kind: "event", method: "statusLine", mainBucketId: null },
+    descriptor: { id: "claude-code", kind: "event", method: "statusLine", canSignIn: false, mainBucketId: null },
     enabled: true,
     installed: true,
     status: "ready",
@@ -69,6 +69,14 @@ function claude(short: number, weekly: number): ProviderView {
     lastAttemptAt: at(0),
     lastSuccessAt: observedAt,
     canRefresh: true,
+  };
+}
+
+function gemini(short: number, weekly: number): ProviderView {
+  return {
+    ...codex(short, weekly),
+    descriptor: { id: "antigravity", kind: "pull", method: "localCli", canSignIn: true, mainBucketId: "gemini" },
+    buckets: [bucket("gemini", short, weekly, 3 * HOUR + 40 * MINUTE, 5 * DAY + 6 * HOUR), { ...bucket("3p", 100, 100, 5 * HOUR, 7 * DAY), title: "Claude and GPT models" }],
   };
 }
 
@@ -131,7 +139,7 @@ const ready = base([codex(76, 64), claude(12, 42)]);
 
 const experiment: ProviderView = {
   ...codex(50, 50),
-  descriptor: { id: "experiment-Δ", kind: "pull", method: "localCli", mainBucketId: null },
+  descriptor: { id: "experiment-Δ", kind: "pull", method: "localCli", canSignIn: false, mainBucketId: null },
   buckets: ["alpha", "beta", "gamma"].map((id) => ({
     id,
     title: `‹${id}› Außergewöhnlich langer Gruppenname mit 額度`,
@@ -158,6 +166,8 @@ const measuring: ViewState = {
 
 export const scenarios = {
   ready,
+  /** All three tools. */
+  all: base([codex(76, 64), claude(12, 42), gemini(62, 88)]),
   empty: { ...base([disconnected(codex(0, 0)), disconnected(claude(0, 0))]), measurement: { ...ready.measurement, canStart: false } },
   missing: base([
     change(codex(76, 64), 0, { state: "unknown", ...none }),
@@ -176,7 +186,13 @@ export const scenarios = {
   loading: base([{ ...codex(0, 0), buckets: [], operation: "loading", lastSuccessAt: null, canRefresh: false }, claude(12, 42)]),
   failure: base([failed(codex(0, 0), "signInRequired", false, "needsSignIn"), failed(claude(0, 0), "bridgeUnavailable", true, "error")]),
   storage: { ...ready, storage: "damaged" },
-  firstRun: { ...base([disconnected(codex(0, 0)), disconnected(claude(0, 0))]), preferences: { ...ready.preferences, onboardingCompleted: false } },
+  /** Connections that wait for the user in different ways. */
+  connecting: base([
+    { ...failed(codex(0, 0), "signInRequired", false, "needsSignIn"), operation: "signingIn", canRefresh: false },
+    { ...claude(0, 0), status: "setupRequired", buckets: [], lastSuccessAt: null },
+    failed(gemini(0, 0), "signInRequired", false, "needsSignIn"),
+  ]),
+  firstRun: { ...base([disconnected(codex(0, 0)), disconnected(claude(0, 0)), { ...disconnected(gemini(0, 0)), installed: false }]), preferences: { ...ready.preferences, onboardingCompleted: false } },
   unfamiliar: base([experiment, claude(12, 42)]),
   measuring,
   finished: { ...measuring, measurement: { ...measuring.measurement, phase: "finished" } },

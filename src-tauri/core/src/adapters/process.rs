@@ -8,6 +8,14 @@ use std::time::{Duration, Instant};
 
 const EXIT_GRACE: Duration = Duration::from_millis(800);
 
+/// What happens to programs that the child starts itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Descendants {
+    EndWithApp,
+    /// A sign-in opens the user's browser. That one has to stay open.
+    Independent,
+}
+
 pub struct OwnedProcess {
     child: Child,
     #[cfg(windows)]
@@ -15,10 +23,12 @@ pub struct OwnedProcess {
 }
 
 impl OwnedProcess {
-    pub fn spawn(executable: &Path, arguments: &[&str], directory: &Path) -> io::Result<Self> {
-        let mut command = Command::new(executable);
+    pub fn spawn(
+        mut command: Command,
+        directory: &Path,
+        descendants: Descendants,
+    ) -> io::Result<Self> {
         command
-            .args(arguments)
             .current_dir(directory)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -31,7 +41,7 @@ impl OwnedProcess {
         }
         #[cfg(windows)]
         {
-            let job = job::Job::new()?;
+            let job = job::Job::new(descendants)?;
             let mut child = command.spawn()?;
             if let Err(error) = job.assign(&child) {
                 let _ = child.kill();
@@ -40,6 +50,8 @@ impl OwnedProcess {
             }
             Ok(Self { child, _job: job })
         }
+        #[cfg(not(windows))]
+        let _ = descendants;
         #[cfg(not(windows))]
         Ok(Self {
             child: command.spawn()?,
@@ -71,11 +83,12 @@ mod job {
     use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
     use std::process::Child;
 
+    use super::Descendants;
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::JobObjects::{
         AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
-        JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
-        SetInformationJobObject,
+        JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JobObjectExtendedLimitInformation, SetInformationJobObject,
     };
 
     /// The system ends every process in the job when the last handle closes, even if
@@ -83,9 +96,14 @@ mod job {
     pub struct Job(OwnedHandle);
 
     impl Job {
-        pub fn new() -> io::Result<Self> {
+        pub fn new(descendants: Descendants) -> io::Result<Self> {
             let mut limits = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
-            limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            limits.BasicLimitInformation.LimitFlags = match descendants {
+                Descendants::EndWithApp => JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+                Descendants::Independent => {
+                    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK
+                }
+            };
             // SAFETY: the new handle is owned by `OwnedHandle` right away, and the
             // pointer refers to a live value of the size that is passed along.
             unsafe {

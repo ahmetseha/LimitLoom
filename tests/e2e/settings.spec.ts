@@ -32,6 +32,25 @@ test("first run is accessible", async ({ page }) => {
   await expectAccessible(page);
 });
 
+test("connections that wait for the user are accessible", async ({ page }) => {
+  for (const [state, theme] of [["installed", "black"], ["foreign", "light"]] as const) {
+    await open(page, { surface: "settings", scenario: "connecting", theme, lang: "tr" });
+    await page.evaluate((found) => Object.assign((window as unknown as { fake: object }).fake, { statusLine: found }), state);
+    await page.locator("nav button").nth(1).click();
+    for (const summary of await page.locator("summary").all()) await summary.click();
+    await expectNoOverflow(page);
+    await expectAccessible(page);
+  }
+  await page.setViewportSize({ width: 560, height: 480 });
+  await expectNoOverflow(page);
+});
+
+test("the connection list", async ({ page }) => {
+  await open(page, { surface: "settings", scenario: "connecting", theme: "black", lang: "tr" });
+  await page.locator("nav button").nth(1).click();
+  await expect(page).toHaveScreenshot("connections.png");
+});
+
 test("the development catalog renders all component states", async ({ page }) => {
   await page.setViewportSize({ width: 780, height: 1400 });
   await page.goto("/catalog.html");

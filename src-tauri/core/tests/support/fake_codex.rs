@@ -79,10 +79,42 @@ fn main() {
                 }
                 _ => send(&json!({ "id": id, "result": limits(&text("limits.json")) })),
             },
+            "account/login/start" => {
+                assert_eq!(message["params"], json!({ "type": "chatgpt" }));
+                let page = match scenario {
+                    "wrong-page" => "https://example.invalid/oauth",
+                    _ => "https://auth.openai.com/oauth/authorize?state=1",
+                };
+                let result = json!({ "type": "chatgpt", "loginId": "L1", "authUrl": page });
+                send(&json!({ "id": id, "result": result }));
+                wait_for_browser(home.clone());
+            }
+            "account/login/cancel" => {
+                assert_eq!(message["params"]["loginId"], "L1");
+                send(&json!({ "id": id, "result": { "status": "canceled" } }));
+            }
             _ => panic!("the client sent a method outside its allow list"),
         }
     }
     log("end");
+}
+
+/// The test writes `browser` when the user would be done there.
+fn wait_for_browser(home: PathBuf) {
+    thread::spawn(move || {
+        let answer = home.join("browser");
+        while !answer.exists() {
+            thread::sleep(Duration::from_millis(20));
+        }
+        let success = fs::read_to_string(&answer).unwrap() == "ok";
+        if success {
+            fs::write(home.join("scenario"), "").unwrap();
+        }
+        for id in ["other", "L1"] {
+            let params = json!({ "loginId": id, "success": success, "error": null });
+            send(&json!({ "method": "account/login/completed", "params": params }));
+        }
+    });
 }
 
 fn limits(custom: &str) -> Value {

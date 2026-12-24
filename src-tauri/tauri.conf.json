@@ -33,6 +33,7 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
+        "installerHooks": "installer/hooks.nsh",
         "languages": ["English", "Turkish", "German"],
         "displayLanguageSelector": false
       }

@@ -150,6 +150,25 @@ pub fn restart_connection(
 }
 
 #[tauri::command(async)]
+pub fn sign_in(window: WebviewWindow, state: State<AppState>, provider_id: String) -> Answer {
+    only(&window, SETTINGS)?;
+    Ok(state.runtime.call(move |app| app.sign_in(&provider_id))?)
+}
+
+#[tauri::command(async)]
+pub fn cancel_sign_in(
+    window: WebviewWindow,
+    state: State<AppState>,
+    provider_id: String,
+) -> Answer {
+    only(&window, SETTINGS)?;
+    state
+        .runtime
+        .post(move |app| app.cancel_sign_in(&provider_id));
+    Ok(())
+}
+
+#[tauri::command(async)]
 pub fn detect_installations(window: WebviewWindow, state: State<AppState>) -> Answer {
     only(&window, SETTINGS)?;
     state.runtime.post(|app| app.detect_installations());
@@ -232,6 +251,7 @@ pub async fn install_update(window: WebviewWindow, app: AppHandle) -> Answer {
 pub enum Link {
     CodexDocs,
     ClaudeStatusLineDocs,
+    AntigravityCli,
 }
 
 #[tauri::command(async)]
@@ -240,6 +260,7 @@ pub fn open_link(window: WebviewWindow, app: AppHandle, link: Link) -> Answer {
     let url = match link {
         Link::CodexDocs => env!("BRAND_LINK_CODEX"),
         Link::ClaudeStatusLineDocs => env!("BRAND_LINK_CLAUDE"),
+        Link::AntigravityCli => env!("BRAND_LINK_ANTIGRAVITY"),
     };
     app.opener()
         .open_url(url, None::<&str>)

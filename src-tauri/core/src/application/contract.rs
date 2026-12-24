@@ -34,8 +34,14 @@ pub struct ProviderDescriptor {
     pub id: String,
     pub kind: SourceKind,
     pub method: ConnectionMethod,
+    /// The app can start the official sign-in of the tool.
+    pub can_sign_in: bool,
     /// Limit group shown in the summary. Other groups stay in the detail view.
     pub main_bucket_id: Option<String>,
+    /// Every reading starts a program and asks a server. It gets more time, less often.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub slow: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -56,6 +62,8 @@ pub enum Operation {
     Idle,
     Loading,
     Refreshing,
+    /// The browser is open and the user has to finish there.
+    SigningIn,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -65,6 +73,7 @@ pub enum IssueCode {
     CliStartFailed,
     CliIncompatible,
     SignInRequired,
+    SignInFailed,
     UnsupportedAccount,
     ProviderUnavailable,
     Timeout,
@@ -227,6 +236,8 @@ pub enum AppErrorCode {
     RefreshTooSoon,
     NothingToMeasure,
     BridgeUnavailable,
+    /// The change was made, but the entry in the tool's own settings is still there.
+    ToolSettingsUnchanged,
     SystemRefused,
     UpdatesNotConfigured,
     UpdateFailed,
@@ -261,11 +272,24 @@ pub struct ShellSnippet {
     pub code: String,
 }
 
-/// Copyable texts for the user's own configuration. The app never edits those files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum StatusLineState {
+    Installed,
+    Missing,
+    /// The user has a status line of their own. It is never replaced.
+    Foreign,
+    /// The settings file cannot be changed safely.
+    Unreadable,
+    HelperMissing,
+}
+
+/// The current entry in the user's configuration, and copyable texts for doing it by hand.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct StatusLineSetup {
-    pub helper_available: bool,
+    pub state: StatusLineState,
+    pub settings_file: String,
     pub settings: Vec<ShellSnippet>,
     pub scripts: Vec<ShellSnippet>,
 }
@@ -328,6 +352,7 @@ pub fn typescript() -> String {
         AppError,
         Shell,
         ShellSnippet,
+        StatusLineState,
         StatusLineSetup,
         UpdateStatus,
         AppInfo,

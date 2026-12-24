@@ -10,9 +10,14 @@
 | Measurement of Claude Code is labeled as change reported by local sessions | The status line proves no complete account history | Same |
 | Only announced alert levels are stored | Minimum data that prevents repeated alerts after a restart | – |
 | The Codex account id is compared in memory only | Detects an account change without storing an identity | – |
-| npm launchers are resolved to the native `codex.exe`, scripts are never run | No shell, no quoting problems, clean process end | Codex changes its package layout |
+| npm launchers are resolved to the native `codex.exe`, scripts are never run. Without a CLI, the `codex.exe` inside the official editor extension is used | No shell, no quoting problems, clean process end | Codex changes its package layout |
 | A Windows job object owns the Codex process | It ends even if Limitloom crashes | – |
-| The app never writes the Claude Code configuration | It belongs to the user and may contain an own script | Claude Code offers a supported way |
+| The app adds its status line entry to the Claude Code settings only when the user presses Connect, after a backup, and removes only its own entry | Copying text by hand was too hard to use. Other status lines, links and files with comments are left alone | Claude Code offers a supported way |
+| No Claude.ai sign-in and no reading of its token | Anthropic does not allow third-party apps to use that sign-in, and it could put the account at risk | Anthropic offers an interface |
+| Codex and Gemini sign-ins run in the provider's own tool | The app never sees a password or token. Only `https://auth.openai.com/` is accepted as an address from Codex | – |
+| The process of a Gemini sign-in may start independent programs | It opens the user's browser, which must not close together with Limitloom | – |
+| Gemini through the Antigravity CLI, every 5 minutes | Documented command with JSON output. Each reading starts a program | Google offers a long-running interface |
+| No Cursor connection | There is no official interface for personal limits | Cursor offers one |
 | Updates need an endpoint and a public key at build time | Without both no request is possible | A release channel exists |
 | Limit names from the provider's duration, otherwise primary or secondary | A slot position does not prove a length | – |
 | The status line helper is a small native executable | It runs on every redraw and needs no installed runtime | – |

@@ -55,6 +55,7 @@ struct Slot {
     last_attempt: Option<Moment>,
     last_success: Option<Timestamp>,
     needs_full_reading: bool,
+    signing_in: bool,
     /// Resets that already triggered their one extra reading.
     handled_resets: HashSet<(WindowKey, Timestamp)>,
 }
@@ -76,6 +77,7 @@ impl Slot {
             last_attempt: None,
             last_success: None,
             needs_full_reading: false,
+            signing_in: false,
             handled_resets: HashSet::new(),
         }
     }
@@ -133,6 +135,11 @@ impl Slot {
             } else {
                 HIDDEN_INTERVAL
             };
+            let interval = if self.descriptor.slow {
+                interval.max(SLOW_INTERVAL)
+            } else {
+                interval
+            };
             let earliest = last.mono + COOLDOWN;
             let mut due = last.mono + interval;
             if self.needs_full_reading {
@@ -153,6 +160,16 @@ impl Slot {
         due.map(|due| self.blocked_until.map_or(due, |blocked| due.max(blocked)))
     }
 
+    /// When the running request is given up.
+    fn read_deadline(&self) -> Option<Duration> {
+        let limit = if self.descriptor.slow {
+            SLOW_READ_TIMEOUT
+        } else {
+            READ_TIMEOUT
+        };
+        self.pending.as_ref().map(|pending| pending.since + limit)
+    }
+
     fn cooldown_ends(&self) -> Option<Duration> {
         let cooldown = self.last_attempt.map(|last| last.mono + COOLDOWN);
         cooldown.max(self.blocked_until)
@@ -161,6 +178,7 @@ impl Slot {
     fn can_refresh(&self, now: Moment) -> bool {
         self.connection.enabled
             && self.pending.is_none()
+            && !self.signing_in
             && self.cooldown_ends().is_none_or(|end| end <= now.mono)
     }
 
@@ -170,7 +188,9 @@ impl Slot {
         }
         match self.failure.as_ref().map(|failure| failure.code) {
             Some(IssueCode::CliNotFound) => ConnectionStatus::Missing,
-            Some(IssueCode::SignInRequired) => ConnectionStatus::NeedsSignIn,
+            Some(IssueCode::SignInRequired | IssueCode::SignInFailed) => {
+                ConnectionStatus::NeedsSignIn
+            }
             Some(IssueCode::CliIncompatible | IssueCode::UnsupportedAccount) => {
                 ConnectionStatus::Unsupported
             }
@@ -189,6 +209,7 @@ fn needs_user(code: IssueCode) -> bool {
             | IssueCode::CliStartFailed
             | IssueCode::CliIncompatible
             | IssueCode::SignInRequired
+            | IssueCode::SignInFailed
             | IssueCode::UnsupportedAccount
     )
 }
@@ -312,6 +333,39 @@ impl Engine {
         effects.push(Effect::SaveAlerts);
         effects.extend(self.tick(now));
         effects
+    }
+
+    pub fn is_enabled(&self, provider_id: &str) -> bool {
+        self.slot(provider_id)
+            .is_some_and(|slot| slot.connection.enabled)
+    }
+
+    pub fn begin_sign_in(&mut self, provider_id: &str) -> Result<(), AppErrorCode> {
+        let slot = self
+            .slot_mut(provider_id)
+            .ok_or(AppErrorCode::UnknownProvider)?;
+        let allowed = slot.descriptor.can_sign_in
+            && !slot.signing_in
+            && slot.status() == ConnectionStatus::NeedsSignIn;
+        if !allowed {
+            return Err(AppErrorCode::NotAllowed);
+        }
+        slot.signing_in = true;
+        Ok(())
+    }
+
+    /// The connection still needs a sign-in. `failed` is false if the user gave up.
+    pub fn end_sign_in(&mut self, provider_id: &str, failed: bool) {
+        if let Some(slot) = self.slot_mut(provider_id)
+            && slot.signing_in
+        {
+            slot.signing_in = false;
+            slot.failure = Some(SourceFailure::fatal(if failed {
+                IssueCode::SignInFailed
+            } else {
+                IssueCode::SignInRequired
+            }));
+        }
     }
 
     /// Forgets preferences, connections, readings and alerts. Runs keep counting, so
@@ -466,9 +520,8 @@ impl Engine {
         for index in 0..self.slots.len() {
             let slot = &self.slots[index];
             let timed_out = slot
-                .pending
-                .as_ref()
-                .is_some_and(|pending| now.mono >= pending.since + READ_TIMEOUT);
+                .read_deadline()
+                .is_some_and(|deadline| now.mono >= deadline);
             if timed_out {
                 effects.extend(self.fail(index, SourceFailure::fatal(IssueCode::Timeout), now));
             }
@@ -504,7 +557,7 @@ impl Engine {
         let mut due: Vec<Duration> = self.alerts_due.into_iter().collect();
         for slot in &self.slots {
             due.extend(slot.next_reading(now, self.panel_visible));
-            due.extend(slot.pending.as_ref().map(|p| p.since + READ_TIMEOUT));
+            due.extend(slot.read_deadline());
             // The refresh button becomes available again.
             due.extend(slot.cooldown_ends().filter(|end| *end > now.mono));
             for (_, window, key) in slot.windows() {
@@ -866,6 +919,7 @@ impl Engine {
             installed: slot.installed,
             status: slot.status(),
             operation: match (&slot.pending, slot.buckets.is_empty()) {
+                _ if slot.signing_in => Operation::SigningIn,
                 (None, _) => Operation::Idle,
                 (Some(_), true) => Operation::Loading,
                 (Some(_), false) => Operation::Refreshing,

@@ -14,7 +14,7 @@ for (const lang of ["tr", "en", "de"]) {
   }
 }
 
-for (const scenario of ["empty", "stale", "reset", "invalid", "loading", "failure", "storage", "unfamiliar", "measuring", "finished"]) {
+for (const scenario of ["all", "empty", "connecting", "stale", "reset", "invalid", "loading", "failure", "storage", "unfamiliar", "measuring", "finished"]) {
   test(`state ${scenario} is accessible and fits`, async ({ page }) => {
     for (const theme of ["black", "light"]) {
       await open(page, { scenario, theme, lang: "de" });

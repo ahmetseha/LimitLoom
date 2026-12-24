@@ -29,7 +29,9 @@ fn descriptor(id: &str, kind: SourceKind) -> ProviderDescriptor {
             SourceKind::Pull => ConnectionMethod::LocalCli,
             SourceKind::Event => ConnectionMethod::StatusLine,
         },
+        can_sign_in: kind == SourceKind::Pull,
         main_bucket_id: Some("main".into()),
+        slow: false,
     }
 }
 
@@ -571,6 +573,34 @@ fn provider_order_follows_the_preference_and_unknown_ids_are_harmless() {
         .map(|provider| provider.descriptor.id)
         .collect();
     assert_eq!(ids, ["event", "pull"]);
+}
+
+#[test]
+fn slow_sources_are_asked_less_often_and_get_more_time() {
+    let mut slow = descriptor("slow", SourceKind::Pull);
+    slow.slow = true;
+    let mut world = World::connected("pull");
+    world.engine = Engine::new(
+        vec![(slow, true)],
+        StoredData::default(),
+        StorageHealth::Ok,
+        "en".into(),
+        Box::new(|| 0.0),
+    );
+    world.reads = 0;
+    world.enable("slow", true);
+    world.engine.set_panel_visible(true, world.now);
+    world.advance(39);
+    assert_eq!(world.provider("slow").issue, None);
+    world.report("slow", 10.0);
+    let reads = world.reads;
+    world.advance(200);
+    assert_eq!(world.reads, reads);
+    world.advance(100);
+    assert_eq!(world.reads, reads + 1);
+    world.advance(40);
+    let issue = world.provider("slow").issue.unwrap();
+    assert_eq!(issue.code, IssueCode::Timeout);
 }
 
 /// Maintenance experiment: an unusual provider needs no special case.

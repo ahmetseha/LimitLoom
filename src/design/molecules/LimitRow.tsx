@@ -1,9 +1,9 @@
 import { Meter, StaleTrack, type MeterTone } from "../atoms/Meter";
 import { cx } from "../cx";
 
-/** What a row knows about its number. The variants exclude each other. */
+/** What a limit knows about its number. The variants exclude each other. */
 export type LimitValue =
-  | { kind: "current"; percent: number; tone: MeterTone; mark?: number | undefined }
+  | { kind: "current"; percent: number; tone: MeterTone; mark?: number | undefined; moment?: number | undefined }
   | { kind: "stale" }
   | { kind: "none" };
 
@@ -12,6 +12,8 @@ export interface LimitRowProps {
   /** Ready to read, for example `76% left`, or a dash. */
   valueText: string;
   value: LimitValue;
+  /** Parts of the meter, for example five hours or seven days. */
+  segments?: number | undefined;
   /** Warning or data state in words. Color alone never carries it. */
   status?: string | undefined;
   /** Reset time or the reason why there is no number. */
@@ -20,9 +22,26 @@ export interface LimitRowProps {
   notes?: readonly string[] | undefined;
 }
 
-const TONE_TEXT: Record<MeterTone, string> = { normal: "", low: "text-warning", critical: "text-danger" };
+export const TONE_TEXT: Record<MeterTone, string> = { normal: "", low: "text-warning", critical: "text-danger" };
 
-export function LimitRow({ label, valueText, value, status, detail, notes = [] }: LimitRowProps) {
+/** Track of a limit in every data state. Also used by the summary. */
+export function LimitTrack({ label, valueText, value, segments, status }: Pick<LimitRowProps, "label" | "valueText" | "value" | "segments" | "status">) {
+  if (value.kind === "none") return null;
+  if (value.kind === "stale") return <StaleTrack />;
+  return (
+    <Meter
+      label={status ? `${label}, ${status}` : label}
+      valueText={valueText}
+      value={value.percent}
+      tone={value.tone}
+      segments={segments}
+      mark={value.mark}
+      moment={value.moment}
+    />
+  );
+}
+
+export function LimitRow({ label, valueText, value, segments, status, detail, notes = [] }: LimitRowProps) {
   const current = value.kind === "current";
   const tone = current ? TONE_TEXT[value.tone] : "text-muted";
   return (
@@ -37,16 +56,7 @@ export function LimitRow({ label, valueText, value, status, detail, notes = [] }
           {valueText}
         </span>
       </div>
-      {current && (
-        <Meter
-          label={status ? `${label}, ${status}` : label}
-          valueText={valueText}
-          value={value.percent}
-          tone={value.tone}
-          mark={value.mark}
-        />
-      )}
-      {value.kind === "stale" && <StaleTrack />}
+      <LimitTrack label={label} valueText={valueText} value={value} segments={segments} status={status} />
       <p className="text-small text-muted">{detail}</p>
       {notes.map((note) => (
         <p key={note} className="text-small text-muted">

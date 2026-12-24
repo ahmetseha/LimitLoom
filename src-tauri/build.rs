@@ -17,6 +17,8 @@ const COMMANDS: &[&str] = &[
     "reset_preferences",
     "set_connection_enabled",
     "restart_connection",
+    "sign_in",
+    "cancel_sign_in",
     "detect_installations",
     "get_status_line_setup",
     "clear_local_data",
@@ -38,6 +40,7 @@ fn main() {
         ("BRAND_NAME", "/name"),
         ("BRAND_LINK_CODEX", "/links/codexDocs"),
         ("BRAND_LINK_CLAUDE", "/links/claudeStatusLineDocs"),
+        ("BRAND_LINK_ANTIGRAVITY", "/links/antigravityCli"),
     ] {
         let value = brand.pointer(pointer).and_then(|value| value.as_str());
         println!("cargo:rustc-env={variable}={}", value.expect(pointer));

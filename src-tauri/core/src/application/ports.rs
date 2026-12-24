@@ -76,11 +76,39 @@ pub trait Source: Send {
     fn stop(self: Box<Self>) -> Option<JoinHandle<()>>;
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SignInEvent {
+    /// The address was checked by the adapter and belongs to the provider.
+    OpenBrowser(String),
+    Finished {
+        success: bool,
+    },
+}
+
+pub type SignInSink = Arc<dyn Fn(SignInEvent) + Send + Sync>;
+
+/// A running sign-in of the provider's own tool.
+pub trait SignIn: Send {
+    fn stop(self: Box<Self>) -> Option<JoinHandle<()>>;
+}
+
 pub trait Provider: Send + Sync {
     fn descriptor(&self) -> ProviderDescriptor;
     /// File lookup only. Must not start the tool.
     fn is_installed(&self) -> bool;
     fn connect(&self, context: SourceContext) -> Result<Box<dyn Source>, SourceFailure>;
+    /// Starts the official sign-in. The tool keeps the credentials, not this app.
+    fn sign_in(&self, _events: SignInSink) -> Result<Box<dyn SignIn>, SourceFailure> {
+        Err(SourceFailure::fatal(IssueCode::SignInFailed))
+    }
+    /// Adds what the tool needs to report to this app. Only called when the user asks.
+    fn install(&self) -> Result<(), AppErrorCode> {
+        Ok(())
+    }
+    /// Removes exactly what `install` added.
+    fn uninstall(&self) -> Result<(), AppErrorCode> {
+        Ok(())
+    }
     /// Withdraws consent and removes data the provider keeps outside the database.
     fn revoke(&self) -> Result<(), AppErrorCode> {
         Ok(())
@@ -137,4 +165,6 @@ pub trait Storage: Send {
 pub trait Host: Send {
     fn publish(&self, state: &ViewState);
     fn notify(&self, alerts: &[AlertItem], language: Language);
+    /// Returns whether the system accepted the address.
+    fn open_browser(&self, url: &str) -> bool;
 }

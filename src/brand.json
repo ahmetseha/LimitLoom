@@ -3,6 +3,7 @@
   "publisher": "Seha Studio",
   "links": {
     "codexDocs": "https://developers.openai.com/codex/app-server/",
-    "claudeStatusLineDocs": "https://code.claude.com/docs/en/statusline"
+    "claudeStatusLineDocs": "https://code.claude.com/docs/en/statusline",
+    "antigravityCli": "https://antigravity.google/docs/getting-started/?tab=cli"
   }
 }

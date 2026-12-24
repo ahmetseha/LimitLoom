@@ -5,12 +5,14 @@ import { Button } from "@/design/atoms/Button";
 import { IconButton } from "@/design/atoms/IconButton";
 import { LabeledSwitch, SegmentedField, SelectField, TextInputField } from "@/design/molecules/fields";
 import { InlineNotice } from "@/design/molecules/InlineNotice";
+import { LimitFigure } from "@/design/molecules/LimitFigure";
 import { LimitRow, type LimitRowProps } from "@/design/molecules/LimitRow";
+import { ConnectionRow, ConnectionTable } from "@/design/organisms/ConnectionRow";
 
 const ignore = () => undefined;
 
 const rows: Record<string, LimitRowProps> = {
-  Normal: { label: "5 hours", valueText: "76% left", value: { kind: "current", percent: 76, tone: "normal" }, detail: "Resets in 2 hr 14 min" },
+  Normal: { label: "5 hours", valueText: "76% left", value: { kind: "current", percent: 76, tone: "normal", moment: 45 }, segments: 5, detail: "Resets in 2 hr 14 min" },
   "Full, 100 %": { label: "5 hours", valueText: "100% left", value: { kind: "current", percent: 100, tone: "normal" }, detail: "Resets in 5 hr" },
   "Exhausted, 0 %": { label: "5 hours", valueText: "0% left", value: { kind: "current", percent: 0, tone: "critical" }, status: "Used up", detail: "Resets in 12 min" },
   Low: { label: "7 days", valueText: "12% left", value: { kind: "current", percent: 12, tone: "low" }, status: "Low", detail: "Resets in 5 days" },
@@ -30,6 +32,26 @@ function Components() {
           <LimitRow {...row} />
         </section>
       ))}
+      <div className="grid grid-cols-2 gap-6">
+        <LimitFigure {...rows.Normal!} figure="76%" timer="2 hr 14 min" />
+        <LimitFigure {...rows.Low!} segments={7} figure="12%" timer="5 days" />
+        <LimitFigure {...rows.Stale!} figure="12%" />
+        <LimitFigure {...rows["Waiting for reset"]!} figure="—" />
+      </div>
+      <ConnectionTable>
+        {(["on", "off", "busy", "attention"] as const).map((tone) => (
+          <ConnectionRow
+            key={tone}
+            name="Tool"
+            tone={tone}
+            state={`State ${tone}`}
+            text="What it is, or what to do next."
+            actions={<Button variant="primary" onPress={ignore}>Next step</Button>}
+            moreLabel="More"
+            more={<p>Explanation</p>}
+          />
+        ))}
+      </ConnectionTable>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="primary" onPress={ignore}>Primary</Button>
         <Button onPress={ignore}>Secondary</Button>

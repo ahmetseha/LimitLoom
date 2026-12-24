@@ -11,17 +11,21 @@ use crate::domain::quota::{
     safe_label,
 };
 
-/// Every method this client may ever send. All of them only read.
+/// Every method this client may ever send. Only the login methods change anything, and
+/// they are sent after the user pressed the sign-in button.
 pub mod method {
     pub const INITIALIZE: &str = "initialize";
     pub const INITIALIZED: &str = "initialized";
     pub const ACCOUNT_READ: &str = "account/read";
     pub const RATE_LIMITS_READ: &str = "account/rateLimits/read";
+    pub const LOGIN_START: &str = "account/login/start";
+    pub const LOGIN_CANCEL: &str = "account/login/cancel";
 }
 
 pub mod notification {
     pub const RATE_LIMITS_UPDATED: &str = "account/rateLimits/updated";
     pub const ACCOUNT_UPDATED: &str = "account/updated";
+    pub const LOGIN_COMPLETED: &str = "account/login/completed";
 }
 
 const FALLBACK_BUCKET: &str = "codex";
@@ -83,6 +87,32 @@ pub fn account_kind(result: &Value) -> Option<AccountKind> {
             _ => AccountKind::Other,
         }),
     }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Login {
+    pub login_id: String,
+    pub auth_url: String,
+}
+
+impl Login {
+    /// Only the sign-in page of OpenAI is ever opened.
+    pub fn parse(result: Value) -> Option<Self> {
+        const PAGE: &str = "https://auth.openai.com/";
+        let login: Self = serde_json::from_value(result).ok()?;
+        let safe = login.auth_url.starts_with(PAGE)
+            && login.auth_url.chars().all(|c| c.is_ascii_graphic());
+        safe.then_some(login)
+    }
+}
+
+/// `None` if the notification belongs to another attempt.
+pub fn login_result(params: &Value, login_id: &str) -> Option<bool> {
+    if params.get("loginId")?.as_str() != Some(login_id) {
+        return None;
+    }
+    params.get("success")?.as_bool()
 }
 
 #[derive(Debug, Deserialize)]
@@ -259,6 +289,25 @@ mod tests {
         assert_eq!(primary.percent, Percent::Invalid);
         assert_eq!((primary.duration_seconds, primary.reset_at), (None, None));
         assert_eq!(secondary.percent, Percent::Missing);
+    }
+
+    #[test]
+    fn only_the_official_sign_in_page_is_accepted() {
+        let login =
+            |url: &str| Login::parse(json!({ "type": "chatgpt", "loginId": "a", "authUrl": url }));
+        assert!(login("https://auth.openai.com/oauth/authorize?state=1").is_some());
+        for url in [
+            "http://auth.openai.com/",
+            "https://auth.openai.com.example.invalid/",
+            "https://auth.openai.com@example.invalid/",
+            "https://auth.openai.com/ --flag",
+            "file:///C:/Windows/System32/calc.exe",
+        ] {
+            assert!(login(url).is_none(), "{url}");
+        }
+        let done = json!({ "loginId": "a", "success": true, "error": null });
+        assert_eq!(login_result(&done, "a"), Some(true));
+        assert_eq!(login_result(&done, "b"), None);
     }
 
     #[test]

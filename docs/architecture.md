@@ -2,6 +2,7 @@
 
 ```
 Codex CLI ── JSON lines over stdio ─┐
+Antigravity CLI ── JSON output ─────┤
                                     ├─ adapters ─ events ─► runtime ─► engine ─► ViewState ─► windows, tray, alerts
 Claude Code ─ status line ─ helper ─┘                          │
               (one local file)                                 └─► SQLite
@@ -13,8 +14,8 @@ Claude Code ─ status line ─ helper ─┘                          │
 | --- | --- |
 | `src-tauri/core/src/domain` | Pure rules: percentages, risk, periods, alerts, measurement |
 | `src-tauri/core/src/application` | `engine.rs` turns events and explicit times into effects. `runtime.rs` owns the only thread that runs it. `ports.rs` lists what it needs |
-| `src-tauri/core/src/adapters` | Codex, Claude Code, SQLite, clock |
-| `src-tauri/claude-bridge` | Library and executable that filter the status line input |
+| `src-tauri/core/src/adapters` | Codex, Claude Code, Antigravity (Gemini), SQLite, clock |
+| `src-tauri/claude-bridge` | Library and executable that filter the status line input. `settings.rs` adds and removes the entry in the Claude Code settings |
 | `src-tauri/src` | Tauri shell: windows, tray, commands, autostart, updates |
 | `src/bridge` | `Gateway` interface, its Tauri implementation, state store, generated contract |
 | `src/design` | Tokens, atoms, molecules, organisms, templates |
@@ -32,6 +33,7 @@ The core has no Tauri dependency. The user interface contains no quota rules: ri
 ## Transport boundaries
 
 - Codex output is limited to 1 MiB per line, checked and reduced to the fields in `codex/wire.rs`. Error texts of the tool are neither shown nor stored.
+- A sign-in runs in a separate process of the provider's tool, ends after 10 minutes at the latest and reports only success or failure. Its address goes to the browser and never into the state.
 - The helper accepts only the four limit fields. Its file is size limited, versioned and replaced atomically. It does not follow links.
 - The two windows have separate command permissions (`src-tauri/capabilities`). The panel cannot change settings. The content security policy blocks remote and inline code.
 - External links are a fixed list in `src/brand.json`.
@@ -50,7 +52,7 @@ Every connection has a random local id and a generation. Disconnecting, an accou
 
 ## Timing
 
-Codex is read every minute while the panel is visible, otherwise every 5 minutes, and 3 seconds after a known reset. A manual refresh has a pause of 15 seconds. A value is stale after 10 minutes without confirmation. Claude Code is only watched for file changes. Durations use a monotonic clock, instants are UTC.
+Codex is read every minute while the panel is visible, otherwise every 5 minutes, and 3 seconds after a known reset. A manual refresh has a pause of 15 seconds. A value is stale after 10 minutes without confirmation. Gemini is read every 5 minutes. Claude Code is only watched for file changes. Durations use a monotonic clock, instants are UTC.
 
 ## Storage
 

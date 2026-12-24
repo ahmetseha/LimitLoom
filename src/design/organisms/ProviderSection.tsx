@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import { Icon } from "../atoms/Icon";
-import { LimitRow, type LimitRowProps } from "../molecules/LimitRow";
+import { LimitFigure, type LimitFigureProps } from "../molecules/LimitFigure";
 
 export interface ProviderSectionProps {
   name: string;
@@ -10,7 +10,7 @@ export interface ProviderSectionProps {
   onOpenDetails: () => void;
   headerRef?: Ref<HTMLButtonElement>;
   age?: ReactNode;
-  rows: readonly (LimitRowProps & { id: string })[];
+  rows: readonly (LimitFigureProps & { id: string })[];
   /** Problem or waiting state, including its one action. */
   notice?: ReactNode;
   /** Link to groups that do not fit into the summary. */
@@ -30,7 +30,7 @@ export function ProviderSection({ name, plan, detailsLabel, onOpenDetails, heade
         >
           <span className="min-w-0 flex-1">
             <bdi>{name}</bdi>
-            {plan && <bdi className="ps-2 text-small font-normal text-muted">{plan}</bdi>}
+            {plan && <span className="ps-2 text-small font-normal text-muted"><bdi>{plan}</bdi></span>}
           </span>
           <span className="flex shrink-0 items-center gap-1 font-normal text-muted">
             {age}
@@ -39,9 +39,14 @@ export function ProviderSection({ name, plan, detailsLabel, onOpenDetails, heade
         </button>
       </h2>
       {notice}
-      {rows.map(({ id, ...row }) => (
-        <LimitRow key={id} {...row} />
-      ))}
+      {rows.length > 0 && (
+        // Side by side if there is room. A single limit takes the full width.
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(8.5rem,100%),1fr))] gap-x-6 gap-y-4">
+          {rows.map(({ id, ...row }) => (
+            <LimitFigure key={id} {...row} />
+          ))}
+        </div>
+      )}
       {more}
     </section>
   );

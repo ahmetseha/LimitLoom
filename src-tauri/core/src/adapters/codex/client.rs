@@ -3,21 +3,21 @@
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::Path;
-use std::process::ChildStdout;
+use std::process::{ChildStdout, Command};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::{self, JoinHandle};
 
 use jiff::Timestamp;
 use serde_json::{Value, json};
 
-use super::process::OwnedProcess;
 use super::wire::{self, AccountKind, Incoming, method, notification};
+use crate::adapters::process::{Descendants, OwnedProcess};
 use crate::application::contract::IssueCode;
 use crate::application::ports::{EventSink, Source, SourceEvent, SourceFailure};
 
 const MAX_LINE_BYTES: usize = 1024 * 1024;
 
-enum Input {
+pub(super) enum Input {
     Line(Vec<u8>),
     /// End of output, a read error or a line beyond the limit.
     Closed,
@@ -35,15 +35,7 @@ pub fn start(
     working_directory: &Path,
     events: EventSink,
 ) -> io::Result<CodexSource> {
-    let mut process = OwnedProcess::spawn(executable, &["app-server"], working_directory)?;
-    let stdout = process.child().stdout.take();
-    let (queue, inbox) = mpsc::channel();
-    if let Some(stdout) = stdout {
-        let lines = queue.clone();
-        thread::Builder::new()
-            .name("codex-output".into())
-            .spawn(move || read_lines(stdout, &lines))?;
-    }
+    let (process, queue, inbox) = open(executable, working_directory)?;
     let worker = thread::Builder::new()
         .name("codex-client".into())
         .spawn(move || {
@@ -61,6 +53,33 @@ pub fn start(
             client.process.stop();
         })?;
     Ok(CodexSource { queue, worker })
+}
+
+/// Starts the server. Its output arrives in the returned queue.
+pub(super) fn open(
+    executable: &Path,
+    working_directory: &Path,
+) -> io::Result<(OwnedProcess, Sender<Input>, Receiver<Input>)> {
+    let mut command = Command::new(executable);
+    command.arg("app-server");
+    let mut process = OwnedProcess::spawn(command, working_directory, Descendants::EndWithApp)?;
+    let (queue, inbox) = mpsc::channel();
+    if let Some(stdout) = process.child().stdout.take() {
+        let lines = queue.clone();
+        thread::Builder::new()
+            .name("codex-output".into())
+            .spawn(move || read_lines(stdout, &lines))?;
+    }
+    Ok((process, queue, inbox))
+}
+
+pub(super) fn write_message(process: &mut OwnedProcess, message: &Value) -> io::Result<()> {
+    let mut line = message.to_string();
+    line.push('\n');
+    let stdin = process.child().stdin.as_mut();
+    let stdin = stdin.ok_or(io::ErrorKind::BrokenPipe)?;
+    stdin.write_all(line.as_bytes())?;
+    stdin.flush()
 }
 
 impl Source for CodexSource {
@@ -260,16 +279,8 @@ impl Client {
     }
 
     fn send(&mut self, message: &Value) -> Outcome {
-        let mut line = message.to_string();
-        line.push('\n');
-        let stdin = self.process.child().stdin.as_mut();
-        stdin
-            .ok_or(io::ErrorKind::BrokenPipe.into())
-            .and_then(|stdin| {
-                stdin.write_all(line.as_bytes())?;
-                stdin.flush()
-            })
-            .map_err(|_: io::Error| SourceFailure::fatal(IssueCode::ConnectionLost))
+        write_message(&mut self.process, message)
+            .map_err(|_| SourceFailure::fatal(IssueCode::ConnectionLost))
     }
 }
 

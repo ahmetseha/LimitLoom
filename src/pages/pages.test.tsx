@@ -46,7 +46,7 @@ describe("panel", () => {
     await open(scenarios.missing);
     expect(screen.getByText("—")).toBeInTheDocument();
     expect(screen.getByText(/Değer yok/)).toBeInTheDocument();
-    expect(screen.getByText(/Claude Code’dan veri bekleniyor/)).toBeInTheDocument();
+    expect(screen.getByText(/Claude Code’u aç ve bir mesaj gönder/)).toBeInTheDocument();
     expect(screen.getAllByRole("meter")).toHaveLength(1);
   });
 
@@ -75,10 +75,20 @@ describe("panel", () => {
   test("a problem offers exactly one action and leaves the other source alone", async () => {
     const { gateway } = await open(scenarios.failure, { language: "en" });
     expect(screen.getByText(/Codex is signed out/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Try again" }));
-    expect(gateway.calls).toEqual(["refresh codex"]);
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(gateway.calls).toEqual(["openSettings connections"]);
     await user.click(screen.getByRole("button", { name: /^Codex/ }));
-    expect(screen.getAllByRole("button", { name: /Try again|Refresh now/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /Sign in|Try again|Refresh now/ })).toHaveLength(1);
+  });
+
+  test("the meter shows how much of the window is left, and the details say it", async () => {
+    const { container } = await open(scenarios.ready, { language: "en" });
+    const moments = () => [...container.querySelectorAll<HTMLElement>(".meter-moment")].map((mark) => Math.round(Number.parseFloat(mark.style.insetInlineStart)));
+    expect(moments()).toEqual([45, 43, 12, 71]);
+    expect(container.querySelectorAll(".meter")[0]!.querySelectorAll(".meter-gap")).toHaveLength(4);
+    expect(container.querySelectorAll(".meter")[1]!.querySelectorAll(".meter-gap")).toHaveLength(6);
+    await user.click(screen.getByRole("button", { name: /^Codex/ }));
+    expect(screen.getByText("Time left in this period: 45%")).toBeInTheDocument();
   });
 
   test("a running measurement marks the limits themselves", async () => {
@@ -90,6 +100,7 @@ describe("panel", () => {
     expect(screen.getByText(/4 yüzde puanı kullanıldı · Yerel oturumlardan bildirilen değişim/)).toBeInTheDocument();
     const marks = [...container.querySelectorAll<HTMLElement>(".meter-mark")].map((mark) => mark.style.insetInlineStart);
     expect(marks).toEqual(["76%", "12%"]);
+    expect(container.querySelectorAll(".meter-moment")).toHaveLength(0);
     await user.click(screen.getByRole("button", { name: "Bitir" }));
     expect(gateway.calls).toEqual(["finishMeasurement"]);
   });
@@ -155,8 +166,12 @@ describe("settings", () => {
 
   test("first run needs no connection and explains the tray once", async () => {
     const { gateway } = await open(scenarios.firstRun, settings);
-    await user.click(screen.getByRole("switch", { name: "Show Codex limits" }));
+    const [codex, , gemini] = screen.getAllByRole("listitem");
+    await user.click(within(codex!).getByRole("button", { name: "Connect" }));
     expect(gateway.calls).toEqual(["connection codex true"]);
+    expect(within(gemini!).getByText("Not installed")).toBeInTheDocument();
+    await user.click(within(gemini!).getByRole("button", { name: "Open installation page" }));
+    expect(gateway.calls).toContain("openLink antigravityCli");
     await user.click(screen.getByRole("button", { name: "Finish setup" }));
     expect(await screen.findByRole("heading", { name: "Limitloom is in the system tray" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Go to settings" }));
@@ -188,9 +203,39 @@ describe("settings", () => {
     await waitFor(() => expect(gateway.state.preferences.thresholds).toEqual({ low: 20, critical: 10 }));
   });
 
-  test("order changes and the status line guide work from the connection list", async () => {
+  test("signing in starts, waits for the browser and can be cancelled", async () => {
+    const { gateway } = await open(scenarios.connecting, { ...settings, section: "connections" });
+    const [codex, , gemini] = screen.getAllByRole("listitem");
+    expect(within(codex!).getByRole("status")).toHaveTextContent("Waiting for the browser");
+    await user.click(within(codex!).getByRole("button", { name: "Cancel" }));
+    await user.click(await within(codex!).findByRole("button", { name: "Sign in with ChatGPT" }));
+    await user.click(within(gemini!).getByRole("button", { name: "Sign in with Google" }));
+    expect(gateway.calls).toEqual(["cancelSignIn codex", "signIn codex", "signIn antigravity"]);
+  });
+
+  test("the connection says what happened to the user's status line", async () => {
+    const { gateway } = await open(scenarios.connecting, { ...settings, section: "connections" });
+    const claude = screen.getAllByRole("listitem")[1]!;
+    const lookAgain = async (state: typeof gateway.statusLine) => {
+      gateway.statusLine = state;
+      await act(async () => void window.dispatchEvent(new Event("focus")));
+    };
+    expect(within(claude).getByRole("status")).toHaveTextContent("Waiting for the first value");
+    await lookAgain("missing");
+    await user.click(within(claude).getByRole("button", { name: "Connect" }));
+    expect(gateway.calls).toEqual(["connection claude-code true"]);
+    await lookAgain("foreign");
+    expect(within(claude).getByText(/so it was not changed/)).toBeInTheDocument();
+    expect(within(claude).getAllByText(/--quiet/)).toHaveLength(2);
+    await lookAgain("unreadable");
+    expect(within(claude).getByText(/"statusLine"/)).toBeInTheDocument();
+    gateway.failNext("toolSettingsUnchanged");
+    await user.click(within(claude).getByRole("button", { name: "Disconnect" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("could not be removed");
+  });
+
+  test("tools can be reordered from the connection list", async () => {
     const { gateway } = await open(scenarios.ready, { ...settings, section: "connections" });
-    expect(await screen.findByText(/limitloom-claude-bridge\.exe/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Move Claude Code up" }));
     await waitFor(() => expect(gateway.state.preferences.providerOrder).toEqual(["claude-code", "codex"]));
   });

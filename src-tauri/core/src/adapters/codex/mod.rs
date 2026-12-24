@@ -2,7 +2,7 @@
 
 mod client;
 mod discovery;
-mod process;
+mod login;
 pub mod wire;
 
 use std::path::{Path, PathBuf};
@@ -10,7 +10,9 @@ use std::path::{Path, PathBuf};
 pub use discovery::Discovery;
 
 use crate::application::contract::{ConnectionMethod, IssueCode, ProviderDescriptor, SourceKind};
-use crate::application::ports::{Provider, Source, SourceContext, SourceFailure};
+use crate::application::ports::{
+    Provider, SignIn, SignInSink, Source, SourceContext, SourceFailure,
+};
 
 pub const ID: &str = "codex";
 
@@ -30,6 +32,17 @@ impl CodexProvider {
             working_directory: app_data.join("codex-session"),
         }
     }
+
+    fn prepare(&self) -> Result<PathBuf, SourceFailure> {
+        let executable = self
+            .discovery
+            .find()
+            .ok_or(SourceFailure::fatal(IssueCode::CliNotFound))?;
+        // An empty directory of our own: no project configuration is picked up.
+        std::fs::create_dir_all(&self.working_directory)
+            .map_err(|_| SourceFailure::fatal(IssueCode::CliStartFailed))?;
+        Ok(executable)
+    }
 }
 
 impl Provider for CodexProvider {
@@ -38,7 +51,9 @@ impl Provider for CodexProvider {
             id: ID.into(),
             kind: SourceKind::Pull,
             method: ConnectionMethod::LocalCli,
+            can_sign_in: true,
             main_bucket_id: Some("codex".into()),
+            slow: false,
         }
     }
 
@@ -47,15 +62,16 @@ impl Provider for CodexProvider {
     }
 
     fn connect(&self, context: SourceContext) -> Result<Box<dyn Source>, SourceFailure> {
-        let executable = self
-            .discovery
-            .find()
-            .ok_or(SourceFailure::fatal(IssueCode::CliNotFound))?;
-        // An empty directory of our own: no project configuration is picked up.
-        std::fs::create_dir_all(&self.working_directory)
-            .map_err(|_| SourceFailure::fatal(IssueCode::CliStartFailed))?;
+        let executable = self.prepare()?;
         let source = client::start(&executable, &self.working_directory, context.events)
             .map_err(|_| SourceFailure::fatal(IssueCode::CliStartFailed))?;
         Ok(Box::new(source))
+    }
+
+    fn sign_in(&self, events: SignInSink) -> Result<Box<dyn SignIn>, SourceFailure> {
+        let executable = self.prepare()?;
+        let sign_in = login::start(&executable, &self.working_directory, events)
+            .map_err(|_| SourceFailure::fatal(IssueCode::CliStartFailed))?;
+        Ok(Box::new(sign_in))
     }
 }

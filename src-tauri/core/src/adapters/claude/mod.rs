@@ -13,6 +13,8 @@ use jiff::{SignedDuration, Timestamp};
 use notify::{RecursiveMode, Watcher};
 
 pub use claude_bridge::LineTemplates;
+pub use claude_bridge::integration::HELPER;
+pub use claude_bridge::settings::Settings;
 
 use crate::application::contract::{
     AppErrorCode, ConnectionMethod, IssueCode, Language, ProviderDescriptor, SourceKind,
@@ -40,14 +42,16 @@ pub struct ClaudeProvider {
     bridge: Bridge,
     helper: PathBuf,
     lines: LineCatalog,
+    settings: Settings,
 }
 
 impl ClaudeProvider {
-    pub fn new(app_data: &Path, helper: PathBuf, lines: LineCatalog) -> Self {
+    pub fn new(app_data: &Path, helper: PathBuf, lines: LineCatalog, settings: Settings) -> Self {
         Self {
             bridge: Bridge::in_app_data(app_data),
             helper,
             lines,
+            settings,
         }
     }
 
@@ -68,7 +72,9 @@ impl Provider for ClaudeProvider {
             id: ID.into(),
             kind: SourceKind::Event,
             method: ConnectionMethod::StatusLine,
+            can_sign_in: false,
             main_bucket_id: None,
+            slow: false,
         }
     }
 
@@ -115,6 +121,20 @@ impl Provider for ClaudeProvider {
         Ok(Box::new(ClaudeSource { queue, worker }))
     }
 
+    fn install(&self) -> Result<(), AppErrorCode> {
+        // The settings page shows the reason together with the manual way.
+        if self.helper.is_file() {
+            let _ = self.settings.install(&self.helper);
+        }
+        Ok(())
+    }
+
+    fn uninstall(&self) -> Result<(), AppErrorCode> {
+        self.settings
+            .uninstall()
+            .map_err(|_| AppErrorCode::ToolSettingsUnchanged)
+    }
+
     fn revoke(&self) -> Result<(), AppErrorCode> {
         self.bridge
             .clear()
@@ -127,7 +147,7 @@ impl Provider for ClaudeProvider {
     }
 
     fn status_line_setup(&self) -> Option<StatusLineSetup> {
-        Some(setup::describe(&self.helper))
+        Some(setup::describe(&self.helper, &self.settings))
     }
 }
 

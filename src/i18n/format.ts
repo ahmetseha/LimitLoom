@@ -71,6 +71,12 @@ export function createFormatter(locale: string, t: Translate) {
       return relative.format(-Math.floor(seconds / DAY), "day");
     },
 
+    /** Time until `at` without a sentence around it. */
+    until(at: string, now: number): string {
+      const seconds = Math.floor((Date.parse(at) - now) / 1000);
+      return seconds < MINUTE ? t("time.lessThanMinute") : duration(seconds, "short");
+    },
+
     resetsIn(at: string, now: number): string {
       const seconds = Math.floor((Date.parse(at) - now) / 1000);
       if (seconds < MINUTE) return t("quota.resetsInMoments");

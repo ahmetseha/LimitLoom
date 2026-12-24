@@ -4,6 +4,9 @@ use std::time::Duration;
 
 pub const VISIBLE_INTERVAL: Duration = Duration::from_secs(60);
 pub const HIDDEN_INTERVAL: Duration = Duration::from_secs(5 * 60);
+/// For sources that start a program for every reading.
+pub const SLOW_INTERVAL: Duration = Duration::from_secs(5 * 60);
+pub const SLOW_READ_TIMEOUT: Duration = Duration::from_secs(40);
 /// Minimum distance between two attempts of the same source.
 pub const COOLDOWN: Duration = Duration::from_secs(15);
 pub const READ_TIMEOUT: Duration = Duration::from_secs(15);

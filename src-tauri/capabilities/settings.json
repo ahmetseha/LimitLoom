@@ -12,6 +12,8 @@
     "allow-reset-preferences",
     "allow-set-connection-enabled",
     "allow-restart-connection",
+    "allow-sign-in",
+    "allow-cancel-sign-in",
     "allow-detect-installations",
     "allow-get-status-line-setup",
     "allow-clear-local-data",

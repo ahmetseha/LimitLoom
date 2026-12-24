@@ -20,7 +20,8 @@
     "primaryLimit": "Primary limit",
     "secondaryLimit": "Secondary limit",
     "exactValue": "Exact value: {{value}}",
-    "lastReading": "Last reading: {{age}}. The current value is unknown."
+    "lastReading": "Last reading: {{age}}. The current value is unknown.",
+    "timeLeft": "Time left in this period: {{value}}"
   },
   "risk": {
     "low": "Low",
@@ -44,11 +45,12 @@
     "moreGroups_one": "{{count}} more limit group",
     "moreGroups_other": "{{count}} more limit groups",
     "emptyTitle": "No tool connected yet",
-    "emptyText": "Connect Codex or Claude Code to see your limits here.",
+    "emptyText": "Connect Codex, Claude Code or Gemini to see your limits here.",
     "openConnections": "Open connections",
     "loading": "Reading limits…",
     "noGroups": "The source reported no limits for this account.",
-    "storageProblem": "Saved settings could not be opened. Defaults are used for now."
+    "storageProblem": "Saved settings could not be opened. Defaults are used for now.",
+    "signingIn": "Waiting for you to sign in in the browser."
   },
   "source": {
     "title": "Source",
@@ -57,35 +59,45 @@
     "never": "Not yet",
     "checkAgain": "Check last record",
     "refreshNow": "Refresh now",
-    "setUp": "Open setup steps"
+    "setUp": "Open connection",
+    "signIn": "Sign in"
   },
   "providers": {
     "codex": {
       "name": "Codex",
       "source": "Local Codex CLI (App Server)",
-      "connect": "Show Codex limits",
-      "explanation": "Limitloom starts the Codex CLI on your computer in the background and only reads the sign-in type and the limits. It sends no model requests. Account details and readings are not saved. Switching the connection off ends the process."
+      "signIn": "Sign in with ChatGPT",
+      "summary": "The Codex limits of your ChatGPT plan.",
+      "explanation": "Limitloom starts the Codex on your computer in the background and only reads the sign-in type and the limits. If a sign-in is needed, OpenAI’s own page opens in the browser and Codex keeps the session. No model requests are sent, and account details and readings are not saved."
     },
     "claude-code": {
       "name": "Claude Code",
       "source": "Claude Code status line (last reported)",
-      "connect": "Show Claude Code limits",
-      "explanation": "While it runs, Claude Code can pass limit data to its status line. A small helper keeps only the two percentages and reset times in one file on your computer. Switching the connection off deletes that file.",
+      "summary": "Connecting backs up your Claude Code settings file and adds a status line to it. Disconnecting removes that line again.",
+      "explanation": "While it runs, Claude Code passes limit data to its status line. A small helper keeps only the two percentages and reset times in one file on your computer. Disconnecting deletes that file too. A status line of your own is never changed.",
       "staleHint": "Limitloom cannot query Claude Code itself. A new value arrives when you use Claude Code.",
-      "waiting": "Waiting for Claude Code. The status line can report limits after the first response."
+      "waiting": "Open Claude Code and send a message. The limits appear here after the first response."
+    },
+    "antigravity": {
+      "name": "Gemini",
+      "source": "Antigravity CLI (agy)",
+      "signIn": "Sign in with Google",
+      "summary": "The Gemini limits of your Google account, read with Google’s Antigravity CLI.",
+      "explanation": "Every few minutes Limitloom briefly runs Google’s Antigravity CLI and only reads the usage. If a sign-in is needed, Google’s page opens in the browser and the Antigravity CLI keeps the session. No model requests are sent and readings are not saved."
     }
   },
   "issues": {
     "cliNotFound": "{{provider}} was not found. Make sure it is installed, then try again.",
     "cliStartFailed": "{{provider}} could not be started. Repair the installation and try again.",
     "cliIncompatible": "The installed {{provider}} version does not support limit data. Update it and try again.",
-    "signInRequired": "{{provider}} is signed out. Sign in there and try again.",
+    "signInRequired": "{{provider}} is signed out.",
     "unsupportedAccount": "This sign-in type has no subscription limits. Limits are only available when signed in with ChatGPT.",
     "providerUnavailable": "Limits are not available right now. Another attempt follows later.",
     "timeout": "{{provider}} did not answer in time. Another attempt follows.",
     "connectionLost": "The connection to {{provider}} was lost. It will be restored.",
     "invalidResponse": "{{provider}} sent an answer that could not be understood. Another attempt follows.",
-    "bridgeUnavailable": "The local record cannot be watched. Another attempt follows."
+    "bridgeUnavailable": "The local record cannot be watched. Another attempt follows.",
+    "signInFailed": "The sign-in was not completed. You can try again."
   },
   "measurement": {
     "start": "Start measurement",
@@ -120,7 +132,8 @@
     "systemRefused": "Windows did not allow this change.",
     "updatesNotConfigured": "Updates are switched off in this build.",
     "updateFailed": "The update did not complete. The installed version is unchanged.",
-    "shuttingDown": "Limitloom is not responding. Restart the app."
+    "shuttingDown": "Limitloom is not responding. Restart the app.",
+    "toolSettingsUnchanged": "The connection is off, but the line in the Claude Code settings file could not be removed. You can delete the statusLine section there."
   },
   "boot": {
     "title": "Limitloom could not open",
@@ -171,18 +184,35 @@
     "to": "To"
   },
   "connections": {
-    "found": "Found on this computer",
-    "notFound": "Not found on this computer",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "cancel": "Cancel",
+    "install": "Open installation page",
     "detect": "Search again",
     "moveUp": "Move {{provider}} up",
     "help": "Open documentation",
-    "setupTitle": "Connect the status line",
-    "setupIntro": "Limitloom never changes your Claude Code settings. You add the text below yourself.",
-    "setupNew": "If you have no status line yet, add this to ~/.claude/settings.json:",
-    "setupExisting": "Keep your existing status line script",
-    "setupBash": "In a Bash script, add this line after reading the input with input=$(cat). Your own output stays the same.",
-    "setupPowerShell": "In a PowerShell script, add this line after $payload = [Console]::In.ReadToEnd().",
-    "setupRemove": "To remove it, delete the line or the statusLine section you added, then switch the connection off here.",
+    "how": "How does this work?",
+    "state": {
+      "off": "Not connected",
+      "notInstalled": "Not installed",
+      "signingIn": "Waiting for the browser",
+      "needsSignIn": "Sign-in needed",
+      "retrying": "Trying again",
+      "failed": "Could not connect",
+      "incomplete": "Setup incomplete",
+      "manual": "Manual setup needed",
+      "waiting": "Waiting for the first value",
+      "reading": "Reading",
+      "on": "Connected"
+    },
+    "finishInBrowser": "Finish signing in on the browser page that opened. This updates by itself afterwards.",
+    "installFirst": "The tool for {{provider}} has to be installed first.",
+    "entryMissing": "The status line is missing from the Claude Code settings. Connect to add it again.",
+    "entryForeign": "You already have a status line, so it was not changed. Add one of these lines to your script.",
+    "entryUnreadable": "The Claude Code settings file could not be changed safely. You can add this text yourself.",
+    "settingsFile": "Settings file: {{file}}",
+    "setupBash": "Bash: after reading the input with input=$(cat)",
+    "setupPowerShell": "PowerShell: after $payload = [Console]::In.ReadToEnd()",
     "helperMissing": "The helper is missing from this installation. Reinstall Limitloom.",
     "shellAny": "Git Bash and PowerShell",
     "shellGitBash": "If Git Bash is installed",
@@ -197,14 +227,14 @@
     "savedTitle": "Saved on this computer",
     "savedPreferences": "Your settings and which connections are on",
     "savedAlerts": "Period details that prevent repeated alerts, until the period ends",
-    "savedClaude": "With Claude Code connected, the last two percentages and reset times",
+    "savedClaude": "With Claude Code connected, the last two percentages and reset times. The backup of your settings file stays in the same folder until you disconnect",
     "memoryTitle": "Kept in memory only",
-    "memoryText": "Codex limits and measurement summaries. They are gone when you quit.",
+    "memoryText": "Codex and Gemini limits and measurement summaries. They are gone when you quit.",
     "neverTitle": "Never read or saved",
     "neverText": "Conversations, prompts, passwords, browser cookies and API keys.",
     "clear": "Clear local data",
     "clearHint": "Deletes settings, connections, alert records and the last Claude Code reading, and turns off automatic start.",
-    "clearKeeps": "Your Codex and Claude Code accounts and their own settings stay unchanged. Remove the status line you added to Claude Code yourself.",
+    "clearKeeps": "Your accounts and sessions stay unchanged. The line Limitloom added to the Claude Code settings is removed. A line you added to your own script stays until you delete it.",
     "cleared": "Local data was cleared."
   },
   "recovery": {
@@ -216,8 +246,8 @@
   },
   "about": {
     "version": "Version {{version}}",
-    "description": "An open source tool that shows Codex and Claude Code limits in the system tray.",
-    "independent": "Not affiliated with OpenAI or Anthropic.",
+    "description": "An open source tool that shows Codex, Claude Code and Gemini limits in the system tray.",
+    "independent": "Not affiliated with OpenAI, Anthropic or Google.",
     "license": "MIT license · {{publisher}}",
     "updatesOff": "Automatic updates are off in this build. They need a verified release address and signing key.",
     "checkUpdates": "Check for updates",
@@ -230,7 +260,7 @@
   },
   "firstRun": {
     "title": "Set up Limitloom",
-    "intro": "Choose which limits you want to see. One is enough, and you can leave both for later.",
+    "intro": "Connect the tools whose limits you want to see. One is enough, and you can leave all of them for later.",
     "alerts": "Notifications",
     "finish": "Finish setup",
     "doneTitle": "Limitloom is in the system tray",

@@ -6,7 +6,7 @@ State of 2026-12-23, version 0.1.0. Windows 11 Home 10.0.26300, 16 logical proce
 
 | Command | Covers |
 | --- | --- |
-| `npm run check` | Rust format, Clippy, unit and scenario tests with a stand-in Codex process, helper tests in Git Bash and PowerShell, generated contract, types, ESLint, project rules, unit tests, production build without test data. Also passed in a clean copy after `npm ci` |
+| `npm run check` | Rust format, Clippy, unit and scenario tests with stand-in Codex and Antigravity processes including sign-in, changes of the Claude Code settings in temporary folders, helper tests in Git Bash and PowerShell, generated contract, types, ESLint, project rules, unit tests, production build without test data. Also passed in a clean copy after `npm ci` |
 | `npm run e2e` | 18 panel images (3 languages × 2 themes × ready, missing, critical), forced colors, 40 % longer text, right to left, focus, first run, catalog. axe, overflow and keyboard order. The first images were reviewed by eye |
 | `tools/check-installer.ps1` | Install, start, uninstall for the current user |
 
@@ -19,6 +19,9 @@ The reference images depend on Windows fonts. If CI renders them differently, re
 - Real Codex CLI 0.180.0 without a sign-in: message "signed out", no process left
 - Helper input reaches the panel in under 0.2 s, measurement shows 3 points, disconnecting deletes the values
 - Opening and closing 50 times: same number of listeners, page nodes and processes
+- Real Codex from the VS Code extension with an empty `CODEX_HOME`: sign-in starts with an `auth.openai.com` address and can be cancelled
+- Connections in the real window with an isolated profile and stand-ins: connect, sign in, cancel, disconnect. The test settings file was identical afterwards. The panel may not start a sign-in
+- Real Antigravity CLI 1.6.3 signed out in an empty profile: version, status and exit codes as the adapter expects
 - Ending the app by force leaves no child process
 - Upgrade 0.1.0 → 0.1.1 while the app runs: old process ends, data unchanged. A build with update settings starts
 - Installed app: 25 % → 4 % remaining stores one critical alert, and Windows recorded one notification
@@ -41,6 +44,9 @@ The real Codex process needs its own memory and CPU, which is not included. A fi
 ## Open, needs a person or another computer
 
 - [ ] Codex with a signed-in ChatGPT account, including account change and a real reset
+- [ ] Complete Codex and Google sign-ins in the browser
+- [ ] Gemini values of a signed-in Antigravity CLI. The format comes from published examples only
+- [ ] Uninstaller removes the status line entry (the called command itself is tested)
 - [ ] Claude Code session with a subscription and the real status line
 - [ ] Narrator through panel and settings
 - [ ] Look of the notification, and Focus / Do not disturb

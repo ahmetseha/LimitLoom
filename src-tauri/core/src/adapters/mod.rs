@@ -1,8 +1,10 @@
 //! Implementations of the application ports.
 
+pub mod antigravity;
 pub mod claude;
 pub mod clock;
 pub mod codex;
+mod process;
 pub mod storage;
 
 use std::path::Path;
@@ -22,6 +24,8 @@ pub fn providers(
             app_data,
             claude_helper,
             claude_lines,
+            claude::Settings::for_current_user(),
         )),
+        Arc::new(antigravity::AntigravityProvider::for_current_user(app_data)),
     ]
 }

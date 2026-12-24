@@ -32,6 +32,8 @@ export function createTauriGateway(query: URLSearchParams): Gateway {
     setConnectionEnabled: (providerId, enabled) =>
       invoke("set_connection_enabled", { providerId, enabled }),
     restartConnection: (providerId) => invoke("restart_connection", { providerId }),
+    signIn: (providerId) => invoke("sign_in", { providerId }),
+    cancelSignIn: (providerId) => invoke("cancel_sign_in", { providerId }),
     detectInstallations: () => invoke("detect_installations"),
     getStatusLineSetup: (providerId) => invoke("get_status_line_setup", { providerId }),
     clearLocalData: () => invoke("clear_local_data"),

@@ -9,7 +9,7 @@ import type {
 
 export type Surface = "panel" | "settings";
 export type SectionLink = "general" | "connections";
-export type HelpLink = "codexDocs" | "claudeStatusLineDocs";
+export type HelpLink = "codexDocs" | "claudeStatusLineDocs" | "antigravityCli";
 export type Unsubscribe = () => void;
 
 /** Everything the user interface can ask from the application. */
@@ -37,6 +37,9 @@ export interface Gateway {
   resetPreferences(): Promise<void>;
   setConnectionEnabled(providerId: string, enabled: boolean): Promise<void>;
   restartConnection(providerId: string): Promise<void>;
+  /** Starts the tool's official sign-in in the browser. */
+  signIn(providerId: string): Promise<void>;
+  cancelSignIn(providerId: string): Promise<void>;
   detectInstallations(): Promise<void>;
   getStatusLineSetup(providerId: string): Promise<StatusLineSetup>;
   clearLocalData(): Promise<void>;

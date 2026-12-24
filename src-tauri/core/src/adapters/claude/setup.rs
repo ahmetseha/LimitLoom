@@ -1,11 +1,12 @@
 use std::path::Path;
 
 use claude_bridge::integration;
+use claude_bridge::settings::{Entry, Settings};
 use serde_json::json;
 
-use crate::application::contract::{Shell, ShellSnippet, StatusLineSetup};
+use crate::application::contract::{Shell, ShellSnippet, StatusLineSetup, StatusLineState};
 
-pub fn describe(helper: &Path) -> StatusLineSetup {
+pub fn describe(helper: &Path, user: &Settings) -> StatusLineSetup {
     let snippet = |shell, code| ShellSnippet { shell, code };
     let settings = match integration::shared_command(helper) {
         Some(command) => vec![snippet(Shell::Any, settings_json(&command))],
@@ -21,7 +22,20 @@ pub fn describe(helper: &Path) -> StatusLineSetup {
         ],
     };
     StatusLineSetup {
-        helper_available: helper.is_file(),
+        state: if helper.is_file() {
+            match user.entry(helper) {
+                Entry::Installed => StatusLineState::Installed,
+                Entry::Missing => StatusLineState::Missing,
+                Entry::Foreign => StatusLineState::Foreign,
+                Entry::Unreadable => StatusLineState::Unreadable,
+            }
+        } else {
+            StatusLineState::HelperMissing
+        },
+        settings_file: user
+            .file()
+            .map(|file| file.to_string_lossy().into_owned())
+            .unwrap_or_default(),
         settings,
         scripts: vec![
             snippet(Shell::GitBash, integration::bash_script_line(helper)),
@@ -47,7 +61,7 @@ mod tests {
     #[test]
     fn settings_are_valid_json_for_every_path() {
         let commands = |path: &str| -> Vec<String> {
-            describe(Path::new(path))
+            describe(Path::new(path), &Settings::in_directory("".into()))
                 .settings
                 .iter()
                 .map(|snippet| {

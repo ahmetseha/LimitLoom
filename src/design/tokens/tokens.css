@@ -32,9 +32,11 @@
   --blue-700: #175fc2;
 
   /* Component sizes and motion */
-  --meter-height: 6px;
+  --meter-height: 8px;
+  --meter-gap: 2px;
+  --meter-moment-size: 5px;
   --meter-mark-width: 2px;
-  --meter-mark-height: 12px;
+  --meter-mark-height: 14px;
   --focus-width: 2px;
   --focus-gap: 2px;
   --icon-size: 1rem;
