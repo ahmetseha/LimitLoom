@@ -19,6 +19,7 @@ The reference images depend on Windows fonts. If CI renders them differently, re
 - Real Codex CLI 0.180.0 without a sign-in: message "signed out", no process left
 - Claude Code 2.1.347 and 2.1.358 with an empty configuration and with a made-up sign-in: the usage request answers in 0.4 to 1.2 s and causes no model request on a local stand-in server
 - Isolated profile with stand-ins (2026-12-27): one press in the panel connects Claude Code, continues with the sign-in and shows the limits. The old status line entry is gone. No light frame around the panel
+- Panel opened with the real overflow area open (2026-12-27, one monitor, 125 %, taskbar at the bottom): it sits at the taskbar and covers the area
 - Opening and closing 50 times: same number of listeners, page nodes and processes
 - Real Codex from the VS Code extension with an empty `CODEX_HOME`: sign-in starts with an `auth.openai.com` address and can be cancelled
 - Connections in the real window with an isolated profile and stand-ins: connect, sign in, cancel, disconnect. The test settings file was identical afterwards.

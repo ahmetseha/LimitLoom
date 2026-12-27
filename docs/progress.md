@@ -28,6 +28,7 @@ Last update: 2026-12-27
 | Claude Code: limits on request instead of the status line, sign-in from the app | Done. Not tested with a signed-in account |
 | Connect and sign in directly in the panel, with one press | Done |
 | Panel, connections and first run simplified, light window frame removed | Done |
+| Panel sits at the taskbar when its icon is in the overflow area | Done |
 
 The version stays at 0.1.0 until the owner asks for a new one.
 

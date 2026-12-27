@@ -20,6 +20,7 @@
 | Updates need an endpoint and a public key at build time | Without both no request is possible | A release channel exists |
 | Limit names from the provider's duration, otherwise primary or secondary | A slot position does not prove a length | – |
 | Connecting continues with the sign-in by itself. Starting the app does not | One press is enough, but a browser never opens without one | – |
+| The panel always sits at the taskbar, also when its icon is in the overflow area. It then covers that area | Placed above the hidden icon, it stayed in mid-air after the overflow area closed | Windows changes the overflow area |
 | The panel has rounded corners from Windows 11 and no classic shadow | The shadow of a fixed-size window without a title bar shows a light frame | Windows or Tauri changes this |
 | Debug builds accept `LIMITLOOM_TEST_PORT` | Lets a local test drive the real windows. The code does not exist in release builds | – |
 

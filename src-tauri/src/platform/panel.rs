@@ -186,13 +186,14 @@ fn arrange(app: &AppHandle) {
     let Some(monitor) = anchor.and_then(on).or(primary.as_ref()) else {
         return;
     };
-    let area = monitor.work_area();
-    let area = Rect {
-        x: f64::from(area.position.x),
-        y: f64::from(area.position.y),
-        width: f64::from(area.size.width),
-        height: f64::from(area.size.height),
+    let rect = |position: &PhysicalPosition<i32>, size: &PhysicalSize<u32>| Rect {
+        x: f64::from(position.x),
+        y: f64::from(position.y),
+        width: f64::from(size.width),
+        height: f64::from(size.height),
     };
+    let area = monitor.work_area();
+    let area = rect(&area.position, &area.size);
     let corner = Rect {
         x: area.right(),
         y: area.bottom(),
@@ -201,6 +202,7 @@ fn arrange(app: &AppHandle) {
     };
     let place = place_panel(
         anchor.unwrap_or(corner),
+        rect(monitor.position(), monitor.size()),
         area,
         monitor.scale_factor(),
         WIDTH,
