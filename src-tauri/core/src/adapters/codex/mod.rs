@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 pub use discovery::Discovery;
 
-use crate::application::contract::{ConnectionMethod, IssueCode, ProviderDescriptor, SourceKind};
+use crate::application::contract::{IssueCode, ProviderDescriptor, SourceKind};
 use crate::application::ports::{
     Provider, SignIn, SignInSink, Source, SourceContext, SourceFailure,
 };
@@ -50,7 +50,6 @@ impl Provider for CodexProvider {
         ProviderDescriptor {
             id: ID.into(),
             kind: SourceKind::Pull,
-            method: ConnectionMethod::LocalCli,
             can_sign_in: true,
             main_bucket_id: Some("codex".into()),
             slow: false,

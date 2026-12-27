@@ -6,9 +6,7 @@ use std::time::Duration;
 
 use jiff::{Timestamp, tz::TimeZone};
 
-use super::contract::{
-    AppErrorCode, IssueCode, Language, ProviderDescriptor, StatusLineSetup, ViewState,
-};
+use super::contract::{IssueCode, Language, ProviderDescriptor, ViewState};
 use crate::domain::alerts::AlertPeriod;
 use crate::domain::preferences::Preferences;
 use crate::domain::quota::{Bucket, Risk, WindowSlot};
@@ -64,8 +62,6 @@ pub enum SourceEvent {
 pub type EventSink = Arc<dyn Fn(SourceEvent) + Send + Sync>;
 
 pub struct SourceContext {
-    pub generation: u64,
-    pub language: Language,
     pub events: EventSink,
 }
 
@@ -100,23 +96,6 @@ pub trait Provider: Send + Sync {
     /// Starts the official sign-in. The tool keeps the credentials, not this app.
     fn sign_in(&self, _events: SignInSink) -> Result<Box<dyn SignIn>, SourceFailure> {
         Err(SourceFailure::fatal(IssueCode::SignInFailed))
-    }
-    /// Adds what the tool needs to report to this app. Only called when the user asks.
-    fn install(&self) -> Result<(), AppErrorCode> {
-        Ok(())
-    }
-    /// Removes exactly what `install` added.
-    fn uninstall(&self) -> Result<(), AppErrorCode> {
-        Ok(())
-    }
-    /// Withdraws consent and removes data the provider keeps outside the database.
-    fn revoke(&self) -> Result<(), AppErrorCode> {
-        Ok(())
-    }
-    /// Texts outside the app window follow the language without reconnecting.
-    fn localize(&self, _generation: u64, _language: Language) {}
-    fn status_line_setup(&self) -> Option<StatusLineSetup> {
-        None
     }
 }
 

@@ -60,7 +60,8 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     .title(env!("BRAND_NAME"))
     .inner_size(WIDTH, INITIAL_HEIGHT)
     .decorations(false)
-    .shadow(true)
+    // The system shadow of a fixed-size window comes with a visible light frame.
+    .shadow(false)
     .resizable(false)
     .maximizable(false)
     .minimizable(false)
@@ -72,6 +73,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         &window,
         app.state::<AppState>().runtime.state().preferences.theme,
     );
+    surface::round_corners(&window);
     let app = app.clone();
     window.on_window_event(move |event| match event {
         WindowEvent::Focused(false) => hide(&app),

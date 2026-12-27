@@ -44,45 +44,41 @@
     "showDetails": "Details zu {{provider}}",
     "moreGroups_one": "{{count}} weitere Limitgruppe",
     "moreGroups_other": "{{count}} weitere Limitgruppen",
-    "emptyTitle": "Noch kein Werkzeug verbunden",
-    "emptyText": "Verbinde Codex, Claude Code oder Gemini, um deine Limits hier zu sehen.",
-    "openConnections": "Verbindungen öffnen",
-    "loading": "Limits werden gelesen …",
+    "emptyTitle": "Tool verbinden",
+    "emptyText": "Deine Limits erscheinen dann hier.",
     "noGroups": "Die Quelle hat für dieses Konto keine Limits gemeldet.",
     "storageProblem": "Gespeicherte Einstellungen konnten nicht geöffnet werden. Vorerst gelten die Standardwerte.",
-    "signingIn": "Warten auf deine Anmeldung im Browser."
+    "addTool": "Tool verbinden",
+    "updated": "Zuletzt gelesen: {{age}}"
   },
   "source": {
     "title": "Quelle",
     "lastReading": "Letzte Messung",
     "lastAttempt": "Letzter Versuch",
     "never": "Noch keine",
-    "checkAgain": "Letzten Eintrag prüfen",
     "refreshNow": "Jetzt aktualisieren",
-    "setUp": "Verbindung öffnen",
-    "signIn": "Anmelden"
+    "allUsage": "Gesamte Nutzung"
   },
   "providers": {
     "codex": {
       "name": "Codex",
       "source": "Lokale Codex CLI (App Server)",
       "signIn": "Mit ChatGPT anmelden",
-      "summary": "Die Codex-Limits deines ChatGPT-Abos.",
+      "summary": "Dein ChatGPT-Abo",
       "explanation": "Limitloom startet Codex auf deinem Computer im Hintergrund und liest nur die Anmeldeart und die Limits. Falls eine Anmeldung nötig ist, öffnet sich die Seite von OpenAI im Browser, und Codex speichert die Sitzung. Es werden keine Modellanfragen gesendet. Kontodaten und Messwerte werden nicht gespeichert."
     },
     "claude-code": {
       "name": "Claude Code",
-      "source": "Claude Code-Statuszeile (zuletzt gemeldet)",
-      "summary": "Beim Verbinden wird deine Claude Code-Einstellungsdatei gesichert und um eine Statuszeile ergänzt. Beim Trennen wird sie wieder entfernt.",
-      "explanation": "Während Claude Code läuft, übergibt es Limits an seine Statuszeile. Ein kleines Hilfsprogramm behält daraus nur die zwei Prozentwerte und Zeitpunkte in einer Datei auf deinem Computer. Beim Trennen wird auch diese Datei gelöscht. Eine eigene Statuszeile wird nie geändert.",
-      "staleHint": "Limitloom kann Claude Code nicht selbst abfragen. Ein neuer Wert kommt, wenn du Claude Code verwendest.",
-      "waiting": "Öffne Claude Code und sende eine Nachricht. Nach der ersten Antwort erscheinen die Limits hier."
+      "source": "Lokales Claude Code",
+      "signIn": "Mit Claude anmelden",
+      "summary": "Dein Claude-Abo",
+      "explanation": "Limitloom startet das Claude Code auf deinem Computer alle paar Minuten kurz und liest nur die Art des Abos und die Limits. Falls eine Anmeldung nötig ist, öffnet sich die Seite von Anthropic im Browser, und Claude Code behält die Sitzung. Es wird keine Nachricht gesendet, und Messwerte werden nicht gespeichert."
     },
     "antigravity": {
       "name": "Gemini",
       "source": "Antigravity CLI (agy)",
       "signIn": "Mit Google anmelden",
-      "summary": "Die Gemini-Limits deines Google-Kontos, gelesen mit der Antigravity CLI von Google.",
+      "summary": "Dein Google-Konto",
       "explanation": "Limitloom startet alle paar Minuten kurz die Antigravity CLI von Google und liest nur die Nutzung. Falls eine Anmeldung nötig ist, öffnet sich die Seite von Google im Browser, und die Antigravity CLI speichert die Sitzung. Es werden keine Modellanfragen gesendet und keine Messwerte gespeichert."
     }
   },
@@ -91,12 +87,11 @@
     "cliStartFailed": "{{provider}} konnte nicht gestartet werden. Repariere die Installation und versuche es erneut.",
     "cliIncompatible": "Die installierte Version von {{provider}} unterstützt keine Limitdaten. Aktualisiere sie und versuche es erneut.",
     "signInRequired": "{{provider}} ist abgemeldet.",
-    "unsupportedAccount": "Diese Anmeldeart hat keine Abo-Limits. Limits gibt es nur bei Anmeldung mit ChatGPT.",
+    "unsupportedAccount": "Diese {{provider}}-Sitzung hat keine Abo-Limits. Sitzungen mit API-Schlüssel zeigen keine an.",
     "providerUnavailable": "Limits sind gerade nicht verfügbar. Ein weiterer Versuch folgt später.",
     "timeout": "{{provider}} hat nicht rechtzeitig geantwortet. Ein weiterer Versuch folgt.",
     "connectionLost": "Die Verbindung zu {{provider}} wurde getrennt. Sie wird wiederhergestellt.",
     "invalidResponse": "{{provider}} hat eine unverständliche Antwort gesendet. Ein weiterer Versuch folgt.",
-    "bridgeUnavailable": "Der lokale Eintrag kann nicht überwacht werden. Ein weiterer Versuch folgt.",
     "signInFailed": "Die Anmeldung wurde nicht abgeschlossen. Du kannst es erneut versuchen."
   },
   "measurement": {
@@ -128,12 +123,10 @@
     "unknownProvider": "Diese Quelle existiert nicht mehr.",
     "refreshTooSoon": "Gerade erst aktualisiert. Versuche es in ein paar Sekunden erneut.",
     "nothingToMeasure": "Es gibt keinen aktuellen Wert für eine Messung.",
-    "bridgeUnavailable": "Der lokale Eintrag wird verwendet. Versuche es erneut.",
     "systemRefused": "Windows hat diese Änderung nicht zugelassen.",
     "updatesNotConfigured": "Updates sind in dieser Version deaktiviert.",
     "updateFailed": "Das Update wurde nicht abgeschlossen. Die installierte Version bleibt unverändert.",
-    "shuttingDown": "Limitloom antwortet nicht. Starte die App neu.",
-    "toolSettingsUnchanged": "Die Verbindung ist getrennt, aber die Zeile in der Claude Code-Einstellungsdatei konnte nicht entfernt werden. Du kannst dort den Abschnitt statusLine löschen."
+    "shuttingDown": "Limitloom antwortet nicht. Starte die App neu."
   },
   "boot": {
     "title": "Limitloom konnte nicht geöffnet werden",
@@ -186,55 +179,29 @@
   "connections": {
     "connect": "Verbinden",
     "disconnect": "Trennen",
-    "cancel": "Abbrechen",
-    "install": "Installationsseite öffnen",
-    "detect": "Erneut suchen",
+    "signIn": "Anmelden",
+    "install": "Installieren",
     "moveUp": "{{provider}} nach oben verschieben",
-    "help": "Dokumentation öffnen",
-    "how": "Wie funktioniert das?",
+    "how": "Was liest Limitloom?",
     "state": {
-      "off": "Nicht verbunden",
-      "notInstalled": "Nicht installiert",
-      "signingIn": "Warten auf den Browser",
-      "needsSignIn": "Anmeldung nötig",
-      "retrying": "Neuer Versuch folgt",
-      "failed": "Verbindung fehlgeschlagen",
-      "incomplete": "Einrichtung unvollständig",
-      "manual": "Manuelle Einrichtung nötig",
-      "waiting": "Warten auf den ersten Wert",
-      "reading": "Wird gelesen",
+      "notInstalled": "Auf diesem Computer nicht installiert",
+      "signingIn": "Anmeldung im Browser abschließen",
+      "reading": "Limits werden gelesen …",
       "on": "Verbunden"
-    },
-    "finishInBrowser": "Schließe die Anmeldung auf der geöffneten Browserseite ab. Danach wird diese Ansicht automatisch aktualisiert.",
-    "installFirst": "Zuerst muss das Werkzeug für {{provider}} installiert werden.",
-    "entryMissing": "Die Statuszeile fehlt in den Claude Code-Einstellungen. Verbinde erneut, um sie hinzuzufügen.",
-    "entryForeign": "Du hast bereits eine Statuszeile, deshalb wurde sie nicht geändert. Füge eine dieser Zeilen in dein Skript ein.",
-    "entryUnreadable": "Die Claude Code-Einstellungsdatei konnte nicht sicher geändert werden. Du kannst diesen Text selbst einfügen.",
-    "settingsFile": "Einstellungsdatei: {{file}}",
-    "setupBash": "Bash: nach dem Einlesen mit input=$(cat)",
-    "setupPowerShell": "PowerShell: nach $payload = [Console]::In.ReadToEnd()",
-    "helperMissing": "Das Hilfsprogramm fehlt in dieser Installation. Installiere Limitloom neu.",
-    "shellAny": "Git Bash und PowerShell",
-    "shellGitBash": "Falls Git Bash installiert ist",
-    "shellPowerShell": "Ohne Git Bash (PowerShell)",
-    "copy": "Kopieren",
-    "copied": "Kopiert",
-    "restart": "Lokalen Messwert zurücksetzen",
-    "restartHint": "Nach dem Wechsel zu einem anderen Claude-Konto verwenden. Werte des vorherigen Kontos werden gelöscht."
+    }
   },
   "privacy": {
     "intro": "Limitloom hat kein Konto, keinen Server und kein Tracking. Verbundene Werkzeuge können selbst mit ihren Anbietern kommunizieren.",
     "savedTitle": "Auf diesem Computer gespeichert",
     "savedPreferences": "Deine Einstellungen und aktive Verbindungen",
     "savedAlerts": "Angaben zum Zeitraum gegen doppelte Warnungen, bis er endet",
-    "savedClaude": "Bei verbundenem Claude Code die letzten zwei Prozentwerte und Zeitpunkte. Die Sicherung deiner Einstellungsdatei bleibt bis zum Trennen im selben Ordner",
     "memoryTitle": "Nur im Arbeitsspeicher",
-    "memoryText": "Codex- und Gemini-Limits sowie Messübersichten. Sie verschwinden beim Beenden.",
+    "memoryText": "Alle Limits und Messergebnisse. Sie werden beim Beenden der App gelöscht.",
     "neverTitle": "Nie gelesen oder gespeichert",
     "neverText": "Unterhaltungen, Prompts, Passwörter, Browser-Cookies und API-Schlüssel.",
     "clear": "Lokale Daten löschen",
-    "clearHint": "Löscht Einstellungen, Verbindungen, Warnungseinträge und den letzten Claude Code-Messwert und schaltet den Autostart aus.",
-    "clearKeeps": "Deine Konten und Sitzungen bleiben unverändert. Die von Limitloom in Claude Code eingefügte Zeile wird entfernt. Eine Zeile in deinem eigenen Skript löschst du selbst.",
+    "clearHint": "Löscht Einstellungen, Verbindungen und Warnungsverlauf und schaltet den automatischen Start aus.",
+    "clearKeeps": "Deine Konten und offenen Sitzungen bleiben unverändert.",
     "cleared": "Lokale Daten wurden gelöscht."
   },
   "recovery": {
@@ -259,10 +226,9 @@
     "cancel": "Abbrechen"
   },
   "firstRun": {
-    "title": "Limitloom einrichten",
-    "intro": "Verbinde die Werkzeuge, deren Limits du sehen möchtest. Eines genügt, du kannst auch alle später verbinden.",
-    "alerts": "Benachrichtigungen",
-    "finish": "Einrichtung abschließen",
+    "title": "Verbinde deine Tools",
+    "intro": "Eines genügt. Weitere kannst du später hinzufügen.",
+    "finish": "Fertig",
     "doneTitle": "Limitloom ist im Infobereich",
     "doneText": "Das Symbol sitzt rechts in der Taskleiste neben der Uhr. Falls es fehlt, klicke dort auf den Pfeil nach oben und ziehe das Symbol in die Taskleiste.",
     "openPanel": "Panel öffnen",

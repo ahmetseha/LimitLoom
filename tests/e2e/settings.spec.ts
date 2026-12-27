@@ -33,9 +33,8 @@ test("first run is accessible", async ({ page }) => {
 });
 
 test("connections that wait for the user are accessible", async ({ page }) => {
-  for (const [state, theme] of [["installed", "black"], ["foreign", "light"]] as const) {
+  for (const theme of ["black", "light"]) {
     await open(page, { surface: "settings", scenario: "connecting", theme, lang: "tr" });
-    await page.evaluate((found) => Object.assign((window as unknown as { fake: object }).fake, { statusLine: found }), state);
     await page.locator("nav button").nth(1).click();
     for (const summary of await page.locator("summary").all()) await summary.click();
     await expectNoOverflow(page);

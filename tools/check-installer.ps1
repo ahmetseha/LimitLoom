@@ -13,7 +13,7 @@ function Assert-That([bool] $Condition, [string] $Message) {
 
 $setupRun = Start-Process $Setup '/S' -PassThru -Wait
 Assert-That ($setupRun.ExitCode -eq 0) 'setup finished'
-foreach ($file in 'limitloom.exe', 'limitloom-claude-bridge.exe', 'uninstall.exe') {
+foreach ($file in 'limitloom.exe', 'uninstall.exe') {
     Assert-That (Test-Path (Join-Path $folder $file)) "$file is installed"
 }
 Assert-That (Test-Path $uninstall) 'the app can be removed in the Windows settings'

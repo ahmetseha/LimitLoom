@@ -1,11 +1,11 @@
 import type { BucketView, MeasurementView, ProviderView, Thresholds, ValueMode, ViewState, WindowView } from "@/bridge/contract";
 import type { MeterTone } from "@/design/atoms/Meter";
-import type { LimitFigureProps } from "@/design/molecules/LimitFigure";
+import type { LimitRowProps } from "@/design/molecules/LimitRow";
 import type { Formatter } from "@/i18n/format";
 import type { Translate } from "@/i18n";
 import { measurementResult, measurementStart, windowLabel } from "@/i18n/labels";
 
-export type LimitRowModel = LimitFigureProps & { id: string };
+export type LimitRowModel = LimitRowProps & { id: string };
 
 export interface PresentationContext {
   t: Translate;
@@ -35,7 +35,7 @@ export function limitRows(provider: ProviderView, bucket: BucketView, context: P
 
 function limitRow(providerId: string, bucket: BucketView, window: WindowView, context: PresentationContext, detailed: boolean): LimitRowModel {
   const { t, format, now, valueMode } = context;
-  const base = { id: `${bucket.id}-${window.slot}`, label: windowLabel(window, t, format), segments: segmentsOf(window.durationSeconds) };
+  const base = { id: `${bucket.id}-${window.slot}`, label: windowLabel(window, t, format) };
   const shown = valueMode === "used" ? window.usedPercent : window.remainingPercent;
   const figure = shown === null ? NO_VALUE : format.percent(shown);
   const valueText = shown === null ? NO_VALUE : t(valueMode === "used" ? "quota.used" : "quota.remaining", { value: figure });
@@ -79,10 +79,7 @@ function limitRow(providerId: string, bucket: BucketView, window: WindowView, co
       candidate.durationSeconds === window.durationSeconds,
   );
   let mark: number | undefined;
-  let moment = timeLeft === undefined || valueMode === "remaining" ? timeLeft : 100 - timeLeft;
   if (context.measurement.phase === "running" && row) {
-    // One pointer at a time.
-    moment = undefined;
     const comparable = row.deltaPoints !== null;
     if (comparable) mark = valueMode === "used" ? row.startUsedPercent : 100 - row.startUsedPercent;
     const parts = [
@@ -96,22 +93,11 @@ function limitRow(providerId: string, bucket: BucketView, window: WindowView, co
     ...base,
     figure,
     valueText,
-    value: { kind: "current", percent: shown, tone: TONES[risk], mark, moment },
+    value: { kind: "current", percent: shown, tone: TONES[risk], mark },
     status: risk === "normal" ? undefined : t(`risk.${risk}`),
     detail: window.resetAt ? format.resetsIn(window.resetAt, now) : t("quota.resetUnknown"),
-    timer: window.resetAt ? format.until(window.resetAt, now) : undefined,
     notes,
   };
-}
-
-const HOUR = 3_600;
-const DAY = 24 * HOUR;
-
-/** One part per day or hour, for example seven or five. Other lengths stay in one piece. */
-function segmentsOf(seconds: number | null): number {
-  if (seconds === null) return 1;
-  const parts = seconds > DAY ? seconds / DAY : seconds / HOUR;
-  return Number.isInteger(parts) && parts <= 12 ? parts : 1;
 }
 
 /** Share of the window that is still ahead. Unknown if the source's times do not fit together. */
@@ -125,6 +111,11 @@ function shareOfTimeLeft({ resetAt, durationSeconds }: WindowView, now: number):
 function roundingHidesThreshold(remaining: number, { low, critical }: Thresholds): boolean {
   const rounded = Math.round(remaining * 10) / 10;
   return rounded !== remaining && [low, critical, 0].some((threshold) => remaining <= threshold !== rounded <= threshold);
+}
+
+/** One age for the whole panel: the reading that is furthest behind. */
+export function oldestReading(providers: readonly ProviderView[]): string | undefined {
+  return providers.flatMap(({ lastSuccessAt }) => lastSuccessAt ?? []).sort()[0];
 }
 
 /** Instants whose distance to now is currently on screen. */

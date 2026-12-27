@@ -28,7 +28,6 @@
   --shadow-*: initial;
 
   --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", Consolas, monospace;
   --text-*: initial;
   --text-body: 0.875rem;
@@ -39,9 +38,6 @@
   --text-title--line-height: 1.25rem;
   --text-value: 1rem;
   --text-value--line-height: 1.25rem;
-  --text-figure: 1.875rem;
-  --text-figure--line-height: 2.125rem;
-  --text-figure--letter-spacing: -0.02em;
   --text-page: 1.25rem;
   --text-page--line-height: 1.625rem;
 }
@@ -88,7 +84,7 @@
   .meter {
     position: relative;
     height: var(--meter-height);
-    border-radius: 2px;
+    border-radius: calc(var(--meter-height) / 2);
     background: var(--color-meter-track);
   }
 
@@ -104,26 +100,6 @@
 
   .meter[data-tone="critical"] .meter-fill {
     background: var(--meter-fill-critical);
-  }
-
-  /* Cuts the track into the hours or days of the window. */
-  .meter-gap {
-    position: absolute;
-    inset-block: 0;
-    width: var(--meter-gap);
-    margin-inline-start: calc(var(--meter-gap) / -2);
-    background: var(--color-surface);
-  }
-
-  /* Points at the current moment from below. The details say it in words. */
-  .meter-moment {
-    position: absolute;
-    inset-block-start: calc(100% + 1px);
-    width: var(--meter-moment-size);
-    height: var(--meter-moment-size);
-    margin-inline-start: calc(var(--meter-moment-size) / -2);
-    background: var(--color-text-muted);
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
 
   .meter-mark {
@@ -155,8 +131,6 @@
     }
 
     .meter-fill,
-    .meter-gap,
-    .meter-moment,
     .meter-mark,
     .meter-stale {
       forced-color-adjust: none;

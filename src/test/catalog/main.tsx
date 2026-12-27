@@ -5,22 +5,21 @@ import { Button } from "@/design/atoms/Button";
 import { IconButton } from "@/design/atoms/IconButton";
 import { LabeledSwitch, SegmentedField, SelectField, TextInputField } from "@/design/molecules/fields";
 import { InlineNotice } from "@/design/molecules/InlineNotice";
-import { LimitFigure } from "@/design/molecules/LimitFigure";
 import { LimitRow, type LimitRowProps } from "@/design/molecules/LimitRow";
 import { ConnectionRow, ConnectionTable } from "@/design/organisms/ConnectionRow";
 
 const ignore = () => undefined;
 
 const rows: Record<string, LimitRowProps> = {
-  Normal: { label: "5 hours", valueText: "76% left", value: { kind: "current", percent: 76, tone: "normal", moment: 45 }, segments: 5, detail: "Resets in 2 hr 14 min" },
-  "Full, 100 %": { label: "5 hours", valueText: "100% left", value: { kind: "current", percent: 100, tone: "normal" }, detail: "Resets in 5 hr" },
-  "Exhausted, 0 %": { label: "5 hours", valueText: "0% left", value: { kind: "current", percent: 0, tone: "critical" }, status: "Used up", detail: "Resets in 12 min" },
-  Low: { label: "7 days", valueText: "12% left", value: { kind: "current", percent: 12, tone: "low" }, status: "Low", detail: "Resets in 5 days" },
-  Critical: { label: "7 days", valueText: "4% left", value: { kind: "current", percent: 4, tone: "critical" }, status: "Critical", detail: "Resets in 1 day" },
-  Measuring: { label: "5 hours", valueText: "69% left", value: { kind: "current", percent: 69, tone: "normal", mark: 76 }, detail: "Resets in 2 hr", notes: ["7 percentage points used"] },
-  Stale: { label: "5 hours", valueText: "12% left", value: { kind: "stale" }, status: "Stale data", detail: "Last reading: 18 min. ago. The current value is unknown." },
-  "Waiting for reset": { label: "5 hours", valueText: "—", value: { kind: "none" }, status: "Waiting for new data", detail: "The reset time has passed." },
-  "Long name": { label: "Außergewöhnlich langer Name eines Limitzeitraums mit vielen Wörtern", valueText: "less than 0.1% left", value: { kind: "current", percent: 0.04, tone: "critical" }, status: "Critical", detail: "Zurücksetzung in 2 Tagen 23 Std." },
+  Normal: { label: "5 hours", valueText: "76% left", figure: "76%", value: { kind: "current", percent: 76, tone: "normal" }, detail: "Resets in 2 hr 14 min" },
+  "Full, 100 %": { label: "5 hours", valueText: "100% left", figure: "100%", value: { kind: "current", percent: 100, tone: "normal" }, detail: "Resets in 5 hr" },
+  "Exhausted, 0 %": { label: "5 hours", valueText: "0% left", figure: "0%", value: { kind: "current", percent: 0, tone: "critical" }, status: "Used up", detail: "Resets in 12 min" },
+  Low: { label: "7 days", valueText: "12% left", figure: "12%", value: { kind: "current", percent: 12, tone: "low" }, status: "Low", detail: "Resets in 5 days" },
+  Critical: { label: "7 days", valueText: "4% left", figure: "4%", value: { kind: "current", percent: 4, tone: "critical" }, status: "Critical", detail: "Resets in 1 day" },
+  Measuring: { label: "5 hours", valueText: "69% left", figure: "69%", value: { kind: "current", percent: 69, tone: "normal", mark: 76 }, detail: "Resets in 2 hr", notes: ["7 percentage points used"] },
+  Stale: { label: "5 hours", valueText: "12% left", figure: "12%", value: { kind: "stale" }, status: "Stale data", detail: "Last reading: 18 min. ago. The current value is unknown." },
+  "Waiting for reset": { label: "5 hours", valueText: "—", figure: "—", value: { kind: "none" }, status: "Waiting for new data", detail: "The reset time has passed." },
+  "Long name": { label: "Außergewöhnlich langer Name eines Limitzeitraums mit vielen Wörtern", valueText: "less than 0.1% left", figure: "0.1%", value: { kind: "current", percent: 0.04, tone: "critical" }, status: "Critical", detail: "Zurücksetzung in 2 Tagen 23 Std." },
 };
 
 function Components() {
@@ -32,23 +31,14 @@ function Components() {
           <LimitRow {...row} />
         </section>
       ))}
-      <div className="grid grid-cols-2 gap-6">
-        <LimitFigure {...rows.Normal!} figure="76%" timer="2 hr 14 min" />
-        <LimitFigure {...rows.Low!} segments={7} figure="12%" timer="5 days" />
-        <LimitFigure {...rows.Stale!} figure="12%" />
-        <LimitFigure {...rows["Waiting for reset"]!} figure="—" />
-      </div>
       <ConnectionTable>
         {(["on", "off", "busy", "attention"] as const).map((tone) => (
           <ConnectionRow
             key={tone}
             name="Tool"
             tone={tone}
-            state={`State ${tone}`}
             text="What it is, or what to do next."
-            actions={<Button variant="primary" onPress={ignore}>Next step</Button>}
-            moreLabel="More"
-            more={<p>Explanation</p>}
+            actions={<Button onPress={ignore}>Next step</Button>}
           />
         ))}
       </ConnectionTable>

@@ -20,7 +20,6 @@ const COMMANDS: &[&str] = &[
     "sign_in",
     "cancel_sign_in",
     "detect_installations",
-    "get_status_line_setup",
     "clear_local_data",
     "replace_storage",
     "get_autostart",
@@ -38,8 +37,8 @@ fn main() {
     let brand: serde_json::Value = serde_json::from_str(&brand).expect("brand.json is valid");
     for (variable, pointer) in [
         ("BRAND_NAME", "/name"),
-        ("BRAND_LINK_CODEX", "/links/codexDocs"),
-        ("BRAND_LINK_CLAUDE", "/links/claudeStatusLineDocs"),
+        ("BRAND_LINK_CODEX", "/links/codex"),
+        ("BRAND_LINK_CLAUDE", "/links/claudeCode"),
         ("BRAND_LINK_ANTIGRAVITY", "/links/antigravityCli"),
     ] {
         let value = brand.pointer(pointer).and_then(|value| value.as_str());

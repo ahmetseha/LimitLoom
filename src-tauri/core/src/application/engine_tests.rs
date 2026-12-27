@@ -25,10 +25,6 @@ fn descriptor(id: &str, kind: SourceKind) -> ProviderDescriptor {
     ProviderDescriptor {
         id: id.into(),
         kind,
-        method: match kind {
-            SourceKind::Pull => ConnectionMethod::LocalCli,
-            SourceKind::Event => ConnectionMethod::StatusLine,
-        },
         can_sign_in: kind == SourceKind::Pull,
         main_bucket_id: Some("main".into()),
         slow: false,
@@ -336,7 +332,7 @@ fn one_failing_source_leaves_the_other_alone() {
     let mut world = World::connected("pull");
     world.report("pull", 24.0);
     world.enable("event", true);
-    world.send("event", failure(IssueCode::BridgeUnavailable, false));
+    world.send("event", failure(IssueCode::ConnectionLost, false));
     assert_eq!(world.provider("event").status, ConnectionStatus::Error);
     assert_eq!(world.first_window("pull").state, WindowState::Observed);
     assert!(world.provider("pull").issue.is_none());

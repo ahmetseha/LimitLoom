@@ -126,42 +126,29 @@ pub fn reset_preferences(window: WebviewWindow, state: State<AppState>) -> Answe
 
 #[tauri::command(async)]
 pub fn set_connection_enabled(
-    window: WebviewWindow,
     state: State<AppState>,
     provider_id: String,
     enabled: bool,
 ) -> Answer {
-    only(&window, SETTINGS)?;
     Ok(state
         .runtime
         .call(move |app| app.set_connection_enabled(&provider_id, enabled))?)
 }
 
 #[tauri::command(async)]
-pub fn restart_connection(
-    window: WebviewWindow,
-    state: State<AppState>,
-    provider_id: String,
-) -> Answer {
-    only(&window, SETTINGS)?;
+pub fn restart_connection(state: State<AppState>, provider_id: String) -> Answer {
     Ok(state
         .runtime
         .call(move |app| app.restart_connection(&provider_id))?)
 }
 
 #[tauri::command(async)]
-pub fn sign_in(window: WebviewWindow, state: State<AppState>, provider_id: String) -> Answer {
-    only(&window, SETTINGS)?;
+pub fn sign_in(state: State<AppState>, provider_id: String) -> Answer {
     Ok(state.runtime.call(move |app| app.sign_in(&provider_id))?)
 }
 
 #[tauri::command(async)]
-pub fn cancel_sign_in(
-    window: WebviewWindow,
-    state: State<AppState>,
-    provider_id: String,
-) -> Answer {
-    only(&window, SETTINGS)?;
+pub fn cancel_sign_in(state: State<AppState>, provider_id: String) -> Answer {
     state
         .runtime
         .post(move |app| app.cancel_sign_in(&provider_id));
@@ -169,22 +156,9 @@ pub fn cancel_sign_in(
 }
 
 #[tauri::command(async)]
-pub fn detect_installations(window: WebviewWindow, state: State<AppState>) -> Answer {
-    only(&window, SETTINGS)?;
+pub fn detect_installations(state: State<AppState>) -> Answer {
     state.runtime.post(|app| app.detect_installations());
     Ok(())
-}
-
-#[tauri::command(async)]
-pub fn get_status_line_setup(
-    window: WebviewWindow,
-    state: State<AppState>,
-    provider_id: String,
-) -> Answer<StatusLineSetup> {
-    only(&window, SETTINGS)?;
-    Ok(state
-        .runtime
-        .call(move |app| app.status_line_setup(&provider_id))?)
 }
 
 /// Preferences, connections, readings and databases that were set aside. The login entry
@@ -249,17 +223,16 @@ pub async fn install_update(window: WebviewWindow, app: AppHandle) -> Answer {
 #[derive(Debug, Clone, Copy, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Link {
-    CodexDocs,
-    ClaudeStatusLineDocs,
+    Codex,
+    ClaudeCode,
     AntigravityCli,
 }
 
 #[tauri::command(async)]
-pub fn open_link(window: WebviewWindow, app: AppHandle, link: Link) -> Answer {
-    only(&window, SETTINGS)?;
+pub fn open_link(app: AppHandle, link: Link) -> Answer {
     let url = match link {
-        Link::CodexDocs => env!("BRAND_LINK_CODEX"),
-        Link::ClaudeStatusLineDocs => env!("BRAND_LINK_CLAUDE"),
+        Link::Codex => env!("BRAND_LINK_CODEX"),
+        Link::ClaudeCode => env!("BRAND_LINK_CLAUDE"),
         Link::AntigravityCli => env!("BRAND_LINK_ANTIGRAVITY"),
     };
     app.opener()

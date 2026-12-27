@@ -15,7 +15,6 @@
     "allow-sign-in",
     "allow-cancel-sign-in",
     "allow-detect-installations",
-    "allow-get-status-line-setup",
     "allow-clear-local-data",
     "allow-replace-storage",
     "allow-get-autostart",

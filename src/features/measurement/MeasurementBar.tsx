@@ -1,38 +1,27 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import type { MeasurementRowView, ViewState } from "@/bridge/contract";
-import { useAction, useGateway, useStateStore } from "@/bridge/react";
+import { useGateway, useStateStore } from "@/bridge/react";
 import { Button } from "@/design/atoms/Button";
 import { MeasurementSummary, type MeasurementRow } from "@/design/organisms/MeasurementSummary";
 import { useNow } from "@/i18n/useNow";
 import type { Formatter } from "@/i18n/format";
 import type { Translate } from "@/i18n";
-import { errorText, measurementResult, measurementStart, providerName, windowLabel } from "@/i18n/labels";
+import { measurementResult, measurementStart, providerName, windowLabel } from "@/i18n/labels";
 import { useTexts } from "@/i18n/react";
 
-export function MeasurementBar({ state, visible }: { state: ViewState; visible: boolean }) {
+interface MeasurementBarProps {
+  state: ViewState;
+  visible: boolean;
+  run: (action: () => Promise<unknown>) => Promise<boolean>;
+}
+
+/** A running or finished measurement. */
+export function MeasurementBar({ state, visible, run }: MeasurementBarProps) {
   const { t, format } = useTexts();
   const gateway = useGateway();
-  const { error, run } = useAction();
-  const { phase, canStart, rows, startedAt } = state.measurement;
+  const { phase, rows, startedAt } = state.measurement;
   const elapsed = useElapsed(visible, phase === "running", startedAt);
   const now = useNow(visible && phase === "finished", rows.map((row) => row.startObservedAt));
-  const hintId = useId();
-
-  if (phase === "idle") {
-    const hint = error ? errorText(t, error) : canStart ? undefined : t("measurement.unavailable");
-    return (
-      <div className="-ms-3 flex flex-wrap items-center gap-x-2">
-        <Button variant="quiet" disabled={!canStart} describedBy={hint && hintId} onPress={() => void run(() => gateway.startMeasurement())}>
-          {t("measurement.start")}
-        </Button>
-        {hint && (
-          <span id={hintId} role={error ? "alert" : undefined} className="ps-3 text-small text-muted">
-            {hint}
-          </span>
-        )}
-      </div>
-    );
-  }
 
   const running = phase === "running";
   return (

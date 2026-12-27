@@ -1,7 +1,7 @@
 //! Runs the engine on one thread. All commands and source events pass through a single
 //! queue, so there is one writer and no locking around application state.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
@@ -103,6 +103,8 @@ pub struct Application {
     providers: HashMap<String, Arc<dyn Provider>>,
     sources: HashMap<String, Box<dyn Source>>,
     sign_ins: HashMap<String, (u64, Box<dyn SignIn>)>,
+    /// The user pressed connect. The first answer decides whether a sign-in follows.
+    connecting: HashSet<String>,
     next_sign_in: u64,
     stopping: Vec<JoinHandle<()>>,
     storage: Option<Box<dyn Storage>>,
@@ -147,6 +149,7 @@ impl Application {
                 .collect(),
             sources: HashMap::new(),
             sign_ins: HashMap::new(),
+            connecting: HashSet::new(),
             next_sign_in: 1,
             stopping: Vec::new(),
             storage,
@@ -173,9 +176,14 @@ impl Application {
                     run,
                     event,
                 }) => {
+                    let needs_sign_in = matches!(&event, SourceEvent::Failed(failure)
+                        if failure.code == IssueCode::SignInRequired);
                     let (now, zone) = (self.clock.now(), self.clock.time_zone());
                     let effects = self.engine.handle(&provider_id, run, event, now, &zone);
                     self.perform(effects);
+                    if self.connecting.remove(&provider_id) && needs_sign_in {
+                        let _ = self.sign_in(&provider_id);
+                    }
                 }
                 Ok(Message::Shutdown) | Err(RecvTimeoutError::Disconnected) => break,
                 Err(RecvTimeoutError::Timeout) => {}
@@ -221,11 +229,7 @@ impl Application {
     fn perform(&mut self, effects: Vec<Effect>) {
         for effect in effects {
             match effect {
-                Effect::Connect {
-                    provider_id,
-                    run,
-                    generation,
-                } => self.connect(&provider_id, run, generation),
+                Effect::Connect { provider_id, run } => self.connect(&provider_id, run),
                 Effect::RequestReading { provider_id } => {
                     if let Some(source) = self.sources.get(&provider_id) {
                         source.request_reading();
@@ -245,7 +249,7 @@ impl Application {
         }
     }
 
-    fn connect(&mut self, provider_id: &str, run: u64, generation: u64) {
+    fn connect(&mut self, provider_id: &str, run: u64) {
         let Some(provider) = self.providers.get(provider_id) else {
             return;
         };
@@ -259,8 +263,6 @@ impl Application {
             });
         });
         let context = SourceContext {
-            generation,
-            language: self.engine.locale().language,
             events: events.clone(),
         };
         match provider.connect(context) {
@@ -316,13 +318,9 @@ impl Application {
         self.storage()?
             .save_preferences(&preferences, version)
             .map_err(|StorageFailed| AppErrorCode::SaveFailed)?;
-        let language = self.engine.locale().language;
         self.engine
             .apply_preferences(preferences, version, self.clock.now());
         self.save_alerts();
-        if self.engine.locale().language != language {
-            self.localize_sources();
-        }
         self.publish();
         Ok(())
     }
@@ -336,15 +334,6 @@ impl Application {
         self.save_preferences(defaults, self.engine.preferences_version())
     }
 
-    fn localize_sources(&self) {
-        let language = self.engine.locale().language;
-        for (provider_id, generation) in self.engine.active_generations() {
-            if let Some(provider) = self.providers.get(&provider_id) {
-                provider.localize(generation, language);
-            }
-        }
-    }
-
     pub fn set_connection_enabled(
         &mut self,
         provider_id: &str,
@@ -354,17 +343,15 @@ impl Application {
             .engine
             .plan_connection(provider_id, enabled)
             .ok_or(AppErrorCode::UnknownProvider)?;
-        let provider = self.providers.get(provider_id).cloned();
-        if enabled {
-            if !self.engine.is_enabled(provider_id) {
-                self.replace_connection(record)?;
-            }
-            provider.map_or(Ok(()), |provider| provider.install())
-        } else {
-            // Consent ends first. A leftover entry then does nothing.
-            self.replace_connection(record)?;
-            provider.map_or(Ok(()), |provider| provider.uninstall())
+        if enabled && self.engine.is_enabled(provider_id) {
+            return Ok(());
         }
+        self.replace_connection(record)?;
+        // Set last, because replacing a connection ends every earlier intention.
+        if enabled {
+            self.connecting.insert(provider_id.to_owned());
+        }
+        Ok(())
     }
 
     /// Runs the tool's own sign-in. Success starts the connection again.
@@ -435,10 +422,8 @@ impl Application {
 
     fn replace_connection(&mut self, record: ConnectionRecord) -> Result<(), AppErrorCode> {
         self.stop_sign_in(&record.provider_id);
+        self.connecting.remove(&record.provider_id);
         self.engine.end_sign_in(&record.provider_id, false);
-        if let Some(provider) = self.providers.get(&record.provider_id) {
-            provider.revoke()?;
-        }
         self.storage()?
             .save_connection(&record)
             .map_err(|StorageFailed| AppErrorCode::SaveFailed)?;
@@ -457,7 +442,7 @@ impl Application {
 
     /// Refreshes whatever is currently allowed to refresh.
     pub fn refresh_all(&mut self) {
-        for (provider_id, _) in self.engine.active_generations() {
+        for provider_id in self.engine.active() {
             let _ = self.refresh(&provider_id);
         }
     }
@@ -472,13 +457,6 @@ impl Application {
             self.engine.set_installed(id, provider.is_installed());
         }
         self.publish();
-    }
-
-    pub fn status_line_setup(&self, provider_id: &str) -> Result<StatusLineSetup, AppErrorCode> {
-        self.providers
-            .get(provider_id)
-            .and_then(|provider| provider.status_line_setup())
-            .ok_or(AppErrorCode::UnknownProvider)
     }
 
     pub fn start_measurement(&mut self) -> Result<(), AppErrorCode> {
@@ -501,9 +479,6 @@ impl Application {
     /// stopped first and later events are discarded, so nothing can be written back.
     pub fn clear_local_data(&mut self) -> Result<(), AppErrorCode> {
         self.storage()?;
-        for provider in self.providers.values() {
-            provider.revoke()?;
-        }
         let running: Vec<_> = self.sources.keys().cloned().collect();
         for provider_id in running {
             self.disconnect(&provider_id);
@@ -516,9 +491,6 @@ impl Application {
             .clear()
             .map_err(|StorageFailed| AppErrorCode::SaveFailed)?;
         self.start_over();
-        for provider in self.providers.values() {
-            provider.uninstall()?;
-        }
         Ok(())
     }
 
@@ -534,6 +506,7 @@ impl Application {
 
     fn start_over(&mut self) {
         self.engine.reset();
+        self.connecting.clear();
         self.saved_alerts.clear();
         self.publish();
     }

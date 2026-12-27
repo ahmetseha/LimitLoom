@@ -1,5 +1,7 @@
 use std::path::{Path, PathBuf};
 
+use crate::adapters::editors::extension_directories;
+
 const PACKAGE_EXECUTABLES: [&str; 2] = [
     "vendor/x86_64-pc-windows-msvc/bin/codex.exe",
     // Layout used by older npm releases.
@@ -49,24 +51,9 @@ impl Discovery {
     }
 }
 
-const EDITORS: [&str; 4] = [".vscode", ".vscode-insiders", ".cursor", ".windsurf"];
-const EXTENSION: &str = "openai.chatgpt-";
-
-/// The official editor extension brings its own Codex. Newest version first.
+/// The official editor extension brings its own Codex.
 fn in_editors(home: &Path) -> Vec<PathBuf> {
-    let mut found: Vec<(Vec<u64>, PathBuf)> = EDITORS
-        .iter()
-        .filter_map(|editor| std::fs::read_dir(home.join(editor).join("extensions")).ok())
-        .flat_map(|entries| entries.flatten())
-        .filter_map(|entry| {
-            let name = entry.file_name().into_string().ok()?;
-            let version = name.strip_prefix(EXTENSION)?.split('-').next()?;
-            let version = version.split('.').map_while(|part| part.parse().ok());
-            Some((version.collect(), entry.path().join("bin/windows-x86_64")))
-        })
-        .collect();
-    found.sort_by(|first, second| second.0.cmp(&first.0));
-    found.into_iter().map(|(_, directory)| directory).collect()
+    extension_directories(home, "openai.chatgpt", "bin/windows-x86_64")
 }
 
 fn executable_in(directory: &Path) -> Option<PathBuf> {

@@ -17,17 +17,9 @@ use crate::domain::quota::{Bucket, MAX_BUCKETS, QuotaWindow, Risk, WindowKey, Wi
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
-    Connect {
-        provider_id: String,
-        run: u64,
-        generation: u64,
-    },
-    RequestReading {
-        provider_id: String,
-    },
-    Disconnect {
-        provider_id: String,
-    },
+    Connect { provider_id: String, run: u64 },
+    RequestReading { provider_id: String },
+    Disconnect { provider_id: String },
     SaveConnection(ConnectionRecord),
     SaveAlerts,
     Notify(Vec<AlertItem>),
@@ -290,11 +282,11 @@ impl Engine {
             .collect()
     }
 
-    pub fn active_generations(&self) -> Vec<(String, u64)> {
+    pub fn active(&self) -> Vec<String> {
         self.slots
             .iter()
             .filter(|slot| slot.connection.enabled)
-            .map(|slot| (slot.descriptor.id.clone(), slot.connection.generation))
+            .map(|slot| slot.descriptor.id.clone())
             .collect()
     }
 
@@ -611,7 +603,6 @@ impl Engine {
             effects.push(Effect::Connect {
                 provider_id: provider_id.clone(),
                 run,
-                generation: slot.connection.generation,
             });
         }
         slot.pending = Some(Pending {

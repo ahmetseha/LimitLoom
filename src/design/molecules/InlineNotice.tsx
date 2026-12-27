@@ -7,10 +7,11 @@ interface InlineNoticeProps {
   role?: "status" | "alert";
 }
 
+/** A sentence and its action on one line if there is room. */
 export function InlineNotice({ children, action, role }: InlineNoticeProps) {
   return (
-    <div role={role} className="grid justify-items-start gap-2 rounded-control bg-raised p-3">
-      <div>{children}</div>
+    <div role={role} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="min-w-36 flex-1 text-muted">{children}</div>
       {action}
     </div>
   );

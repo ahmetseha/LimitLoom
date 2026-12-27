@@ -12,10 +12,10 @@ export async function open(page: Page, query: Record<string, string> = {}) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** Nothing leaves the window sideways and no area scrolls sideways, except code samples. */
+/** Nothing leaves the window sideways and no area scrolls sideways. Texts for screen readers only are not laid out. */
 export async function expectNoOverflow(page: Page) {
   const outside = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("#root *:not(pre, pre *, svg *)")]
+    [...document.querySelectorAll<HTMLElement>("#root *:not(pre, pre *, svg *, .sr-only)")]
       .filter((element) => {
         const { left, right, width } = element.getBoundingClientRect();
         const scrolls = getComputedStyle(element).overflowY === "auto" && element.scrollWidth > element.clientWidth;

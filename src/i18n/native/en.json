@@ -15,7 +15,5 @@
   "limit.secondary": "secondary limit",
   "alerts.low": "{provider}: {limit} is running low.",
   "alerts.critical": "{provider}: {limit} is critical.",
-  "alerts.exhausted": "{provider}: {limit} is used up.",
-  "terminal.fiveHour": "5h: {value}% left",
-  "terminal.sevenDay": "7d: {value}% left"
+  "alerts.exhausted": "{provider}: {limit} is used up."
 }

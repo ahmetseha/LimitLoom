@@ -6,10 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use claude_bridge::{Bridge, read_reading};
-use jiff::Timestamp;
 use limitloom_core::adapters::antigravity::AntigravityProvider;
-use limitloom_core::adapters::claude::{ClaudeProvider, HELPER, LineTemplates, Settings};
+use limitloom_core::adapters::claude::ClaudeProvider;
 use limitloom_core::adapters::clock::SystemClock;
 use limitloom_core::adapters::codex::{CodexProvider, Discovery};
 use limitloom_core::adapters::storage::SqliteStorage;
@@ -48,18 +46,24 @@ fn launch(root: &Path) -> App {
         fs::copy(env!("CARGO_BIN_EXE_fake-codex"), &executable).unwrap();
     }
     fs::copy(env!("CARGO_BIN_EXE_fake-agy"), binaries.join("agy.exe")).unwrap();
-    fs::write(root.join(HELPER), "never started").unwrap();
+    fs::copy(
+        env!("CARGO_BIN_EXE_fake-claude"),
+        binaries.join("claude.exe"),
+    )
+    .unwrap();
     let data = root.join("data");
     let published = Arc::new(Mutex::new(Vec::new()));
     let runtime = Runtime::start(Setup {
         providers: vec![
             Arc::new(AntigravityProvider::new([binaries.clone()], &data)),
-            Arc::new(CodexProvider::new(Discovery::new([binaries]), &data)),
-            Arc::new(ClaudeProvider::new(
+            Arc::new(CodexProvider::new(
+                Discovery::new([binaries.clone()]),
                 &data,
-                root.join(HELPER),
-                |_| LineTemplates::default(),
-                Settings::in_directory(root.join("user/.claude")),
+            )),
+            Arc::new(ClaudeProvider::new(
+                [binaries],
+                &data,
+                Some(root.join("user/.claude")),
             )),
         ],
         storage: SqliteStorage::open(&data).map(|storage| Box::new(storage) as Box<dyn Storage>),
@@ -145,14 +149,14 @@ scenarios! {
     connects_reads_and_leaves_no_process_behind: "",
     every_failure_has_a_safe_code: "",
     late_answer_after_disconnect_is_ignored: "slow",
-    claude_observation_reaches_the_view: "",
+    claude_reads_and_signs_in: "",
+    claude_failures_have_safe_codes: "",
     settings_survive_and_clearing_is_complete: "",
     damaged_storage_is_read_only_until_confirmed: "",
     codex_sign_in_ends_with_a_reading: "signed-out",
     codex_sign_in_can_fail_or_be_cancelled: "signed-out",
     antigravity_reads_and_signs_in: "",
     antigravity_failures_have_safe_codes: "",
-    claude_entry_follows_the_connection: "",
 }
 
 fn eventually(what: impl Fn() -> bool) {
@@ -256,15 +260,9 @@ mod inner {
     #[ignore = "started by its scenario"]
     fn codex_sign_in_ends_with_a_reading() {
         let app = launch(&root());
+        // One press: connecting continues with the sign-in.
         app.enable("codex", true);
-        app.wait("codex", |p| p.status == ConnectionStatus::NeedsSignIn);
-        assert!(
-            !requests().contains("login"),
-            "only the user starts a sign-in"
-        );
-        app.sign_in("codex");
-        let provider = app.provider("codex");
-        assert_eq!(provider.operation, Operation::SigningIn);
+        let provider = app.wait("codex", |p| p.operation == Operation::SigningIn);
         assert!(!provider.can_refresh);
         let again = app.runtime.call(|app| app.sign_in("codex"));
         assert_eq!(again, Err(AppErrorCode::NotAllowed));
@@ -284,9 +282,6 @@ mod inner {
     fn codex_sign_in_can_fail_or_be_cancelled() {
         let app = launch(&root());
         app.enable("codex", true);
-        app.wait("codex", |p| p.status == ConnectionStatus::NeedsSignIn);
-
-        app.sign_in("codex");
         eventually(|| home().join("opened").exists());
         app.runtime.post(|app| app.cancel_sign_in("codex"));
         let provider = app.wait("codex", |p| p.operation == Operation::Idle);
@@ -307,8 +302,14 @@ mod inner {
         assert_eq!(provider.issue.unwrap().code, IssueCode::SignInFailed);
         assert!(!home().join("opened").exists());
 
-        // Quitting in the middle of a sign-in leaves nothing behind.
+        // Only a press starts a sign-in. A restart of the app does not.
         fs::write(home().join("scenario"), "signed-out").unwrap();
+        let app = launch(&app.close());
+        app.wait("codex", |p| p.status == ConnectionStatus::NeedsSignIn);
+        thread::sleep(Duration::from_millis(100));
+        assert_eq!(app.provider("codex").operation, Operation::Idle);
+
+        // Quitting in the middle of a sign-in leaves nothing behind.
         app.sign_in("codex");
         eventually(|| home().join("opened").exists());
         app.close();
@@ -326,8 +327,7 @@ mod inner {
         let app = launch(&root());
         agy("signed-out");
         app.enable("antigravity", true);
-        app.wait("antigravity", |p| p.status == ConnectionStatus::NeedsSignIn);
-        app.sign_in("antigravity");
+        app.wait("antigravity", |p| p.operation == Operation::SigningIn);
         fs::write(home().join("browser"), "ok").unwrap();
         let provider = app.wait("antigravity", |p| !p.buckets.is_empty());
         assert_eq!(provider.status, ConnectionStatus::Ready);
@@ -364,51 +364,61 @@ mod inner {
         app.close();
     }
 
+    fn claude(state: &str) {
+        fs::write(home().join("claude"), state).unwrap();
+    }
+
     #[test]
     #[ignore = "started by its scenario"]
-    fn claude_entry_follows_the_connection() {
+    fn claude_reads_and_signs_in() {
         let app = launch(&root());
+        // Left behind by an earlier build.
         let user = app.root.join("user/.claude");
-        let file = user.join("settings.json");
-        let state = || {
-            let setup = app.runtime.call(|app| app.status_line_setup("claude-code"));
-            setup.unwrap().state
-        };
-        assert!(!user.exists());
-        assert_eq!(state(), StatusLineState::Missing);
-        app.enable("claude-code", true);
-        assert_eq!(state(), StatusLineState::Installed);
-
-        // Pressing the button again repairs an entry without losing the reading.
-        fs::write(&file, "{}").unwrap();
-        app.enable("claude-code", true);
-        assert_eq!(state(), StatusLineState::Installed);
-        assert!(
-            Bridge::in_app_data(&app.root.join("data"))
-                .config()
-                .is_some()
-        );
-        app.runtime
-            .call(|app| app.restart_connection("claude-code"))
-            .unwrap();
-        assert_eq!(state(), StatusLineState::Installed);
-
-        app.enable("claude-code", false);
-        assert_eq!(fs::read_to_string(&file).unwrap(), "{}");
-        app.enable("claude-code", true);
-        app.runtime.call(|app| app.clear_local_data()).unwrap();
-        assert_eq!(state(), StatusLineState::Missing);
-
+        fs::create_dir_all(&user).unwrap();
+        let settings = user.join("settings.json");
         fs::write(
-            &file,
-            r#"{"statusLine":{"type":"command","command":"mine"}}"#,
+            &settings,
+            r#"{"statusLine":{"command":"C:/x/limitloom-claude-bridge.exe"}}"#,
         )
         .unwrap();
+        assert!(!home().join("claude.log").exists(), "nothing runs unasked");
+
+        claude("signed-out");
         app.enable("claude-code", true);
-        assert_eq!(state(), StatusLineState::Foreign);
-        assert!(app.provider("claude-code").enabled);
-        fs::remove_file(app.root.join(HELPER)).unwrap();
-        assert_eq!(state(), StatusLineState::HelperMissing);
+        app.wait("claude-code", |p| p.operation == Operation::SigningIn);
+        assert_eq!(fs::read_to_string(&settings).unwrap(), "{}");
+        fs::write(home().join("browser"), "ok").unwrap();
+        let provider = app.wait("claude-code", |p| !p.buckets.is_empty());
+        assert_eq!(provider.status, ConnectionStatus::Ready);
+        assert_eq!(provider.buckets[0].plan.as_deref(), Some("Max"));
+        let left: Vec<_> = provider.buckets[0]
+            .windows
+            .iter()
+            .map(|window| window.remaining_percent.unwrap())
+            .collect();
+        assert_eq!(left, [77.0, 59.0]);
+        app.close();
+    }
+
+    #[test]
+    #[ignore = "started by its scenario"]
+    fn claude_failures_have_safe_codes() {
+        let app = launch(&root());
+        for (state, code) in [
+            ("old", IssueCode::CliIncompatible),
+            ("signed-out", IssueCode::SignInRequired),
+            ("api-key", IssueCode::UnsupportedAccount),
+            ("offline", IssueCode::ProviderUnavailable),
+            ("garbage", IssueCode::InvalidResponse),
+        ] {
+            claude(state);
+            app.enable("claude-code", true);
+            let provider = app.wait("claude-code", |p| p.issue.is_some());
+            assert_eq!(provider.issue.unwrap().code, code, "{state}");
+            app.enable("claude-code", false);
+        }
+        let published = serde_json::to_string(&*app.published.lock().unwrap()).unwrap();
+        assert!(!published.contains("SECRET"));
         app.close();
     }
 
@@ -425,32 +435,6 @@ mod inner {
         app.enable("codex", false);
         thread::sleep(Duration::from_millis(700));
         assert!(app.provider("codex").buckets.is_empty());
-        app.close();
-    }
-
-    #[test]
-    #[ignore = "started by its scenario"]
-    fn claude_observation_reaches_the_view() {
-        let app = launch(&root());
-        app.enable("claude-code", true);
-        app.wait("claude-code", |p| {
-            p.status == ConnectionStatus::SetupRequired && p.operation == Operation::Idle
-        });
-        let bridge = Bridge::in_app_data(&app.root.join("data"));
-        let payload =
-            r#"{"rate_limits":{"seven_day":{"used_percentage":58,"resets_at":4000000000}}}"#;
-        let reading = read_reading(payload.as_bytes()).unwrap();
-        bridge.record(reading, Timestamp::now()).unwrap();
-        let provider = app.wait("claude-code", |p| !p.buckets.is_empty());
-        assert_eq!(provider.buckets[0].windows.len(), 1);
-        assert_eq!(provider.buckets[0].windows[0].remaining_percent, Some(42.0));
-
-        app.runtime
-            .call(|app| app.restart_connection("claude-code"))
-            .unwrap();
-        app.wait("claude-code", |p| p.buckets.is_empty());
-        app.enable("claude-code", false);
-        assert!(bridge.config().is_none());
         app.close();
     }
 

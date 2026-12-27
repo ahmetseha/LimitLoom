@@ -21,19 +21,11 @@ pub enum SourceKind {
     Event,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub enum ConnectionMethod {
-    LocalCli,
-    StatusLine,
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderDescriptor {
     pub id: String,
     pub kind: SourceKind,
-    pub method: ConnectionMethod,
     /// The app can start the official sign-in of the tool.
     pub can_sign_in: bool,
     /// Limit group shown in the summary. Other groups stay in the detail view.
@@ -79,7 +71,6 @@ pub enum IssueCode {
     Timeout,
     ConnectionLost,
     InvalidResponse,
-    BridgeUnavailable,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -235,9 +226,6 @@ pub enum AppErrorCode {
     UnknownProvider,
     RefreshTooSoon,
     NothingToMeasure,
-    BridgeUnavailable,
-    /// The change was made, but the entry in the tool's own settings is still there.
-    ToolSettingsUnchanged,
     SystemRefused,
     UpdatesNotConfigured,
     UpdateFailed,
@@ -254,44 +242,6 @@ impl From<AppErrorCode> for AppError {
     fn from(code: AppErrorCode) -> Self {
         Self { code }
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub enum Shell {
-    /// The same text works in Git Bash and in PowerShell.
-    Any,
-    GitBash,
-    PowerShell,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct ShellSnippet {
-    pub shell: Shell,
-    pub code: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub enum StatusLineState {
-    Installed,
-    Missing,
-    /// The user has a status line of their own. It is never replaced.
-    Foreign,
-    /// The settings file cannot be changed safely.
-    Unreadable,
-    HelperMissing,
-}
-
-/// The current entry in the user's configuration, and copyable texts for doing it by hand.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "camelCase")]
-pub struct StatusLineSetup {
-    pub state: StatusLineState,
-    pub settings_file: String,
-    pub settings: Vec<ShellSnippet>,
-    pub scripts: Vec<ShellSnippet>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -332,7 +282,6 @@ pub fn typescript() -> String {
         crate::domain::preferences::QuietHours,
         Preferences,
         SourceKind,
-        ConnectionMethod,
         ProviderDescriptor,
         ConnectionStatus,
         Operation,
@@ -350,10 +299,6 @@ pub fn typescript() -> String {
         ViewState,
         AppErrorCode,
         AppError,
-        Shell,
-        ShellSnippet,
-        StatusLineState,
-        StatusLineSetup,
         UpdateStatus,
         AppInfo,
     );

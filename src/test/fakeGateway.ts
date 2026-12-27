@@ -1,4 +1,4 @@
-import type { AppErrorCode, Preferences, ProviderView, StatusLineState, ViewState } from "@/bridge/contract";
+import type { AppErrorCode, Preferences, ProviderView, ViewState } from "@/bridge/contract";
 import type { Gateway, SectionLink, Surface } from "@/bridge/gateway";
 
 interface FakeOptions {
@@ -20,8 +20,6 @@ export class FakeGateway implements Gateway {
   readonly calls: string[] = [];
   readonly stateListeners = new Set<(state: ViewState) => void>();
   readonly visibilityListeners = new Set<(visible: boolean) => void>();
-  /** What the fake finds in the user's Claude Code settings. */
-  statusLine: StatusLineState = "installed";
   private failure: AppErrorCode | null = null;
 
   constructor(
@@ -106,15 +104,6 @@ export class FakeGateway implements Gateway {
     this.updateProvider(id, { operation: "idle" });
   };
   detectInstallations = async () => undefined;
-  getStatusLineSetup = async () => ({
-    state: this.statusLine,
-    settingsFile: "C:\\Users\\Ornek\\.claude\\settings.json",
-    settings: [{ shell: "any" as const, code: '{\n  "statusLine": { "type": "command", "command": "C:/Users/Ornek/AppData/Local/Limitloom/limitloom-claude-bridge.exe" }\n}' }],
-    scripts: [
-      { shell: "gitBash" as const, code: "printf '%s' \"$input\" | 'C:/bridge.exe' --quiet >/dev/null 2>&1 || true" },
-      { shell: "powerShell" as const, code: "$payload | & 'C:/bridge.exe' --quiet *> $null" },
-    ],
-  });
   clearLocalData = () => this.record("clearLocalData", undefined);
   replaceStorage = () => this.record("replaceStorage", undefined);
   getAutostart = async () => false;

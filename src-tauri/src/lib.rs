@@ -7,7 +7,6 @@ mod state;
 
 use std::sync::Arc;
 
-use limitloom_core::adapters::claude;
 use limitloom_core::adapters::clock::SystemClock;
 use limitloom_core::adapters::providers;
 use limitloom_core::adapters::storage::SqliteStorage;
@@ -53,7 +52,6 @@ pub fn run() {
             ipc::sign_in,
             ipc::cancel_sign_in,
             ipc::detect_installations,
-            ipc::get_status_line_setup,
             ipc::clear_local_data,
             ipc::replace_storage,
             ipc::get_autostart,
@@ -90,9 +88,8 @@ pub fn run() {
 
 fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let app_data = app.path().app_local_data_dir()?;
-    let helper = std::env::current_exe()?.with_file_name(claude::HELPER);
     let runtime = Runtime::start(Setup {
-        providers: providers(&app_data, helper, native_text::terminal_lines),
+        providers: providers(&app_data),
         storage: SqliteStorage::open(&app_data)
             .map(|storage| Box::new(storage) as Box<dyn Storage>),
         clock: Arc::new(SystemClock::default()),

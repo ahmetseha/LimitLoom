@@ -68,13 +68,13 @@ for (const [scale, width] of [["125 %", 288], ["200 %", 220]] as const) {
 test("keyboard order follows reading order with a visible focus", async ({ page }) => {
   await open(page, { lang: "en", scenario: "ready", theme: "black" });
   const order: string[] = [];
-  for (let step = 0; step < 5; step += 1) {
+  for (let step = 0; step < 6; step += 1) {
     await page.keyboard.press("Tab");
     order.push(await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? ""));
     expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe("solid");
   }
-  expect(order.map((name) => name.slice(0, 6))).toEqual(["Refres", "Settin", "CodexP", "Claude", "Start "]);
-  await page.keyboard.press("Shift+Tab");
+  expect(order.map((name) => name.slice(0, 6))).toEqual(["CodexP", "Claude", "Connec", "Start ", "Refres", "Settin"]);
+  for (let step = 0; step < 4; step += 1) await page.keyboard.press("Shift+Tab");
   await expect(page).toHaveScreenshot("focus.png");
 });
 

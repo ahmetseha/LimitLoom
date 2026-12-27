@@ -15,8 +15,7 @@ export type Preferences = { theme: ThemePreference, language: LanguagePreference
  */
 providerOrder: Array<string>, onboardingCompleted: boolean, };
 export type SourceKind = "pull" | "event";
-export type ConnectionMethod = "localCli" | "statusLine";
-export type ProviderDescriptor = { id: string, kind: SourceKind, method: ConnectionMethod, 
+export type ProviderDescriptor = { id: string, kind: SourceKind, 
 /**
  * The app can start the official sign-in of the tool.
  */
@@ -27,7 +26,7 @@ canSignIn: boolean,
 mainBucketId: string | null, };
 export type ConnectionStatus = "disabled" | "missing" | "setupRequired" | "needsSignIn" | "ready" | "unsupported" | "error";
 export type Operation = "idle" | "loading" | "refreshing" | "signingIn";
-export type IssueCode = "cliNotFound" | "cliStartFailed" | "cliIncompatible" | "signInRequired" | "signInFailed" | "unsupportedAccount" | "providerUnavailable" | "timeout" | "connectionLost" | "invalidResponse" | "bridgeUnavailable";
+export type IssueCode = "cliNotFound" | "cliStartFailed" | "cliIncompatible" | "signInRequired" | "signInFailed" | "unsupportedAccount" | "providerUnavailable" | "timeout" | "connectionLost" | "invalidResponse";
 export type Issue = { code: IssueCode, 
 /**
  * The app retries on its own. Otherwise the user has to act first.
@@ -79,12 +78,8 @@ export type ViewState = { contractVersion: number, revision: number, preferences
  * In the order chosen by the user.
  */
 providers: Array<ProviderView>, measurement: MeasurementView, };
-export type AppErrorCode = "invalidInput" | "conflict" | "storageUnavailable" | "saveFailed" | "notAllowed" | "unknownProvider" | "refreshTooSoon" | "nothingToMeasure" | "bridgeUnavailable" | "toolSettingsUnchanged" | "systemRefused" | "updatesNotConfigured" | "updateFailed" | "shuttingDown";
+export type AppErrorCode = "invalidInput" | "conflict" | "storageUnavailable" | "saveFailed" | "notAllowed" | "unknownProvider" | "refreshTooSoon" | "nothingToMeasure" | "systemRefused" | "updatesNotConfigured" | "updateFailed" | "shuttingDown";
 export type AppError = { code: AppErrorCode, };
-export type Shell = "any" | "gitBash" | "powerShell";
-export type ShellSnippet = { shell: Shell, code: string, };
-export type StatusLineState = "installed" | "missing" | "foreign" | "unreadable" | "helperMissing";
-export type StatusLineSetup = { state: StatusLineState, settingsFile: string, settings: Array<ShellSnippet>, scripts: Array<ShellSnippet>, };
 export type UpdateStatus = "notConfigured" | "upToDate" | "available";
 export type AppInfo = { version: string, updatesConfigured: boolean, };
 

@@ -1,9 +1,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface TrayLayoutProps {
-  header: ReactNode;
+  /** Only for views that lead back. The summary starts with its content. */
+  header?: ReactNode;
   children: ReactNode;
-  footer?: ReactNode;
+  footer: ReactNode;
   /** Receives the natural height, so the window can fit its content. */
   onHeightChange: (height: number) => void;
 }
@@ -31,16 +32,13 @@ export function TrayLayout({ header, children, footer, onHeightChange }: TrayLay
 
   return (
     <div className="flex h-full flex-col bg-surface">
-      <header
-        ref={top}
-        className="flex min-h-(--bar-height) shrink-0 items-center gap-2 border-b border-separator bg-canvas py-2 ps-4 pe-2"
-      >
+      <header ref={top} className="flex min-h-(--bar-height) shrink-0 items-center gap-2 border-b border-separator px-2 empty:hidden">
         {header}
       </header>
       <main className="min-h-0 flex-1 scroll-p-2 overflow-y-auto">
         <div ref={content}>{children}</div>
       </main>
-      <footer ref={bottom} className="shrink-0 border-t border-separator bg-canvas px-4 py-2 empty:hidden">
+      <footer ref={bottom} className="shrink-0 border-t border-separator">
         {footer}
       </footer>
     </div>

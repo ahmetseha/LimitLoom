@@ -4,7 +4,6 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use limitloom_core::adapters::claude::LineTemplates;
 use limitloom_core::application::contract::Language;
 use limitloom_core::application::ports::AlertItem;
 use limitloom_core::domain::quota::{Risk, WindowSlot};
@@ -59,11 +58,4 @@ pub fn alert(language: Language, item: &AlertItem) -> String {
     text(language, sentence)
         .replace("{limit}", limit)
         .replace("{provider}", &provider)
-}
-
-pub fn terminal_lines(language: Language) -> LineTemplates {
-    LineTemplates {
-        five_hour: text(language, "terminal.fiveHour").into(),
-        seven_day: text(language, "terminal.sevenDay").into(),
-    }
 }

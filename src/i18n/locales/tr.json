@@ -44,45 +44,41 @@
     "showDetails": "{{provider}} ayrıntıları",
     "moreGroups_one": "{{count}} limit grubu daha",
     "moreGroups_other": "{{count}} limit grubu daha",
-    "emptyTitle": "Henüz bağlı bir araç yok",
-    "emptyText": "Limitlerini burada görmek için Codex, Claude Code veya Gemini’yi bağla.",
-    "openConnections": "Bağlantıları aç",
-    "loading": "Limitler okunuyor…",
+    "emptyTitle": "Bir aracı bağla",
+    "emptyText": "Limitlerin burada görünecek.",
     "noGroups": "Kaynak bu hesap için limit bildirmedi.",
     "storageProblem": "Kayıtlı ayarlar açılamadı. Geçici olarak varsayılanlar kullanılıyor.",
-    "signingIn": "Tarayıcıda oturum açman bekleniyor."
+    "addTool": "Araç bağla",
+    "updated": "Son okuma: {{age}}"
   },
   "source": {
     "title": "Kaynak",
     "lastReading": "Son ölçüm",
     "lastAttempt": "Son deneme",
     "never": "Henüz yok",
-    "checkAgain": "Son kaydı kontrol et",
     "refreshNow": "Şimdi yenile",
-    "setUp": "Bağlantıyı aç",
-    "signIn": "Oturum aç"
+    "allUsage": "Tüm kullanım"
   },
   "providers": {
     "codex": {
       "name": "Codex",
       "source": "Yerel Codex CLI (App Server)",
       "signIn": "ChatGPT ile giriş yap",
-      "summary": "ChatGPT aboneliğindeki Codex limitleri.",
+      "summary": "ChatGPT aboneliğin",
       "explanation": "Limitloom, bilgisayarındaki Codex’i arka planda başlatır ve yalnızca oturum türünü ve limitleri okur. Giriş gerekiyorsa OpenAI’ın kendi sayfası tarayıcıda açılır ve oturumu Codex saklar. Model isteği gönderilmez, hesap bilgisi ve ölçümler kaydedilmez."
     },
     "claude-code": {
       "name": "Claude Code",
-      "source": "Claude Code durum satırı (son bildirilen)",
-      "summary": "Bağladığında Claude Code ayar dosyana bir durum satırı eklenir ve dosyanın yedeği alınır. Bağlantıyı kesince eklenen satır kaldırılır.",
-      "explanation": "Claude Code çalışırken durum satırına limit bilgisi iletir. Küçük bir yardımcı program bu veriden yalnızca iki yüzdeyi ve yenilenme zamanlarını ayırıp bilgisayarında tek bir dosyada tutar. Bağlantıyı kestiğinde bu dosya da silinir. Kendi durum satırın varsa değiştirilmez.",
-      "staleHint": "Limitloom Claude Code’u kendisi sorgulayamaz. Yeni değer, Claude Code’u kullandığında gelir.",
-      "waiting": "Claude Code’u aç ve bir mesaj gönder. İlk yanıttan sonra limitler burada görünür."
+      "source": "Yerel Claude Code",
+      "signIn": "Claude ile giriş yap",
+      "summary": "Claude aboneliğin",
+      "explanation": "Limitloom, bilgisayarındaki Claude Code’u birkaç dakikada bir kısa süreliğine çalıştırır ve yalnızca abonelik türünü ve limitleri okur. Giriş gerekiyorsa Anthropic’in kendi sayfası tarayıcıda açılır ve oturumu Claude Code saklar. Mesaj gönderilmez, ölçümler kaydedilmez."
     },
     "antigravity": {
       "name": "Gemini",
       "source": "Antigravity CLI (agy)",
       "signIn": "Google ile giriş yap",
-      "summary": "Google hesabındaki Gemini limitleri. Google’ın Antigravity CLI aracını kullanır.",
+      "summary": "Google hesabın",
       "explanation": "Limitloom, Google’ın Antigravity CLI aracını birkaç dakikada bir kısa süreliğine çalıştırır ve yalnızca kullanım bilgisini okur. Giriş gerekiyorsa Google’ın sayfası tarayıcıda açılır ve oturumu Antigravity CLI saklar. Model isteği gönderilmez, ölçümler kaydedilmez."
     }
   },
@@ -91,12 +87,11 @@
     "cliStartFailed": "{{provider}} başlatılamadı. Kurulumu onarıp yeniden dene.",
     "cliIncompatible": "Kurulu {{provider}} sürümü limit bilgisini desteklemiyor. Güncelleyip yeniden dene.",
     "signInRequired": "{{provider}} oturumu açık değil.",
-    "unsupportedAccount": "Bu oturum türünün abonelik limiti yok. Limitler yalnızca ChatGPT ile açılan oturumlarda görünür.",
+    "unsupportedAccount": "{{provider}} oturumunun abonelik limiti yok. API anahtarıyla açılan oturumlarda limit görünmez.",
     "providerUnavailable": "Limitler şu an alınamıyor. Bağlantı daha sonra yeniden denenecek.",
     "timeout": "{{provider}} zamanında yanıt vermedi. Yeniden denenecek.",
     "connectionLost": "{{provider}} bağlantısı koptu. Yeniden bağlanılacak.",
     "invalidResponse": "{{provider}} anlaşılamayan bir yanıt verdi. Yeniden denenecek.",
-    "bridgeUnavailable": "Yerel kayıt dosyası izlenemiyor. Yeniden denenecek.",
     "signInFailed": "Oturum açma tamamlanmadı. Yeniden deneyebilirsin."
   },
   "measurement": {
@@ -128,12 +123,10 @@
     "unknownProvider": "Bu kaynak artık yok.",
     "refreshTooSoon": "Az önce yenilendi. Birkaç saniye sonra yeniden dene.",
     "nothingToMeasure": "Ölçüm için güncel bir değer yok.",
-    "bridgeUnavailable": "Yerel kayıt dosyası kullanımda. Yeniden dene.",
     "systemRefused": "Windows bu değişikliğe izin vermedi.",
     "updatesNotConfigured": "Bu sürümde güncelleme kapalı.",
     "updateFailed": "Güncelleme tamamlanamadı. Kurulu sürüm değişmedi.",
-    "shuttingDown": "Limitloom yanıt vermiyor. Uygulamayı yeniden başlat.",
-    "toolSettingsUnchanged": "Bağlantı kapandı, ancak Claude Code ayar dosyasındaki satır kaldırılamadı. statusLine bölümünü oradan silebilirsin."
+    "shuttingDown": "Limitloom yanıt vermiyor. Uygulamayı yeniden başlat."
   },
   "boot": {
     "title": "Limitloom açılamadı",
@@ -186,55 +179,29 @@
   "connections": {
     "connect": "Bağla",
     "disconnect": "Bağlantıyı kes",
-    "cancel": "Vazgeç",
-    "install": "Kurulum sayfasını aç",
-    "detect": "Yeniden ara",
+    "signIn": "Giriş yap",
+    "install": "Kur",
     "moveUp": "{{provider}} öğesini yukarı taşı",
-    "help": "Belgeyi aç",
-    "how": "Nasıl çalışıyor?",
+    "how": "Limitloom neyi okur?",
     "state": {
-      "off": "Bağlı değil",
-      "notInstalled": "Kurulu değil",
-      "signingIn": "Tarayıcı bekleniyor",
-      "needsSignIn": "Giriş gerekli",
-      "retrying": "Yeniden denenecek",
-      "failed": "Bağlanamadı",
-      "incomplete": "Kurulum eksik",
-      "manual": "Elle kurulum gerekli",
-      "waiting": "İlk değer bekleniyor",
-      "reading": "Okunuyor",
+      "notInstalled": "Bu bilgisayarda kurulu değil",
+      "signingIn": "Tarayıcıda girişi tamamla",
+      "reading": "Limitler okunuyor…",
       "on": "Bağlı"
-    },
-    "finishInBrowser": "Açılan tarayıcı sayfasında girişi tamamla. Sonra burası kendiliğinden güncellenir.",
-    "installFirst": "Önce {{provider}} için gereken araç kurulmalı.",
-    "entryMissing": "Durum satırı Claude Code ayarlarında bulunamadı. Yeniden eklemek için bağla.",
-    "entryForeign": "Zaten kendi durum satırın var, bu yüzden değiştirilmedi. Betiğine aşağıdaki satırlardan birini ekle.",
-    "entryUnreadable": "Claude Code ayar dosyası güvenle değiştirilemedi. Aşağıdaki metni kendin ekleyebilirsin.",
-    "settingsFile": "Ayar dosyası: {{file}}",
-    "setupBash": "Bash: girdiyi input=$(cat) ile okuduktan sonra",
-    "setupPowerShell": "PowerShell: girdiyi $payload = [Console]::In.ReadToEnd() ile okuduktan sonra",
-    "helperMissing": "Yardımcı program kurulumda bulunamadı. Limitloom’u yeniden kur.",
-    "shellAny": "Git Bash ve PowerShell",
-    "shellGitBash": "Git Bash kuruluysa",
-    "shellPowerShell": "Git Bash yoksa (PowerShell)",
-    "copy": "Kopyala",
-    "copied": "Kopyalandı",
-    "restart": "Yerel ölçümü sıfırla",
-    "restartHint": "Başka bir Claude hesabına geçtiysen kullan. Önceki hesabın değerleri silinir."
+    }
   },
   "privacy": {
     "intro": "Limitloom’un hesabı, sunucusu veya takip servisi yok. Bağladığın araçlar kendi sağlayıcılarıyla internet üzerinden konuşabilir.",
     "savedTitle": "Bu bilgisayarda saklanan",
     "savedPreferences": "Ayarların ve hangi bağlantıların açık olduğu",
     "savedAlerts": "Aynı uyarıyı tekrarlamamak için dönem bilgisi, dönem bitene kadar",
-    "savedClaude": "Claude Code bağlıysa son iki yüzde ve yenilenme zamanları. Ayar dosyanın yedeği, bağlantıyı kesene kadar aynı klasörde durur",
     "memoryTitle": "Yalnızca bellekte tutulan",
-    "memoryText": "Codex ve Gemini limitleri ile ölçüm özetleri. Uygulamadan çıkınca silinir.",
+    "memoryText": "Tüm limitler ve ölçüm özetleri. Uygulamadan çıkınca silinir.",
     "neverTitle": "Hiç okunmayan veya saklanmayan",
     "neverText": "Sohbetler, istemler, parolalar, tarayıcı çerezleri ve API anahtarları.",
     "clear": "Yerel verileri temizle",
-    "clearHint": "Ayarlar, bağlantılar, uyarı kayıtları ve son Claude Code ölçümü silinir, otomatik başlatma kapanır.",
-    "clearKeeps": "Hesapların ve açık oturumların değişmez. Claude Code ayarına Limitloom’un eklediği satır kaldırılır, kendi betiğine eklediğin satırı kendin silmelisin.",
+    "clearHint": "Ayarlar, bağlantılar ve uyarı kayıtları silinir, otomatik başlatma kapanır.",
+    "clearKeeps": "Hesapların ve açık oturumların değişmez.",
     "cleared": "Yerel veriler temizlendi."
   },
   "recovery": {
@@ -259,10 +226,9 @@
     "cancel": "Vazgeç"
   },
   "firstRun": {
-    "title": "Limitloom’u kur",
-    "intro": "Limitlerini görmek istediğin araçları bağla. Bir tanesi yeterli, hepsini sonraya da bırakabilirsin.",
-    "alerts": "Bildirimler",
-    "finish": "Kurulumu bitir",
+    "title": "Araçlarını bağla",
+    "intro": "Bir tanesi yeterli. Diğerlerini sonra da ekleyebilirsin.",
+    "finish": "Bitir",
     "doneTitle": "Limitloom sistem tepsisinde",
     "doneText": "Simge görev çubuğunun sağında, saatin yanında durur. Görünmüyorsa oradaki yukarı oka tıkla ve simgeyi görev çubuğuna sürükle.",
     "openPanel": "Paneli aç",

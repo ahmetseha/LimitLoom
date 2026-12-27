@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "claude-bridge"]
+members = ["core"]
 resolver = "3"
 
 [workspace.package]
@@ -50,7 +50,7 @@ tauri-plugin-single-instance = "2.5.5"
 tauri-plugin-updater = "2.14.1"
 
 [target.'cfg(windows)'.dependencies]
-windows = { workspace = true, features = ["Win32_System_Registry", "Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
+windows = { workspace = true, features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 codegen-units = 1

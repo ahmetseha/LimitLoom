@@ -2,8 +2,8 @@
   "name": "Limitloom",
   "publisher": "Seha Studio",
   "links": {
-    "codexDocs": "https://developers.openai.com/codex/app-server/",
-    "claudeStatusLineDocs": "https://code.claude.com/docs/en/statusline",
+    "codex": "https://developers.openai.com/codex/cli/",
+    "claudeCode": "https://code.claude.com/docs/en/setup",
     "antigravityCli": "https://antigravity.google/docs/getting-started/?tab=cli"
   }
 }

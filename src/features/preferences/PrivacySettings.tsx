@@ -17,7 +17,6 @@ export function PrivacySettings({ run }: { run: RunAction }) {
         <ul className="m-0 grid list-disc gap-1 ps-5">
           <li>{t("privacy.savedPreferences")}</li>
           <li>{t("privacy.savedAlerts")}</li>
-          <li>{t("privacy.savedClaude")}</li>
         </ul>
       </SettingsGroup>
       <SettingsGroup title={t("privacy.memoryTitle")}>

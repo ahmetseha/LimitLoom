@@ -114,3 +114,28 @@ pub fn apply_theme(window: &WebviewWindow, preference: ThemePreference) {
     };
     let _ = window.set_background_color(Some(color));
 }
+
+/// Windows 11 rounds the window and gives it the shadow of a menu. Windows 10 keeps
+/// square corners.
+pub fn round_corners(window: &WebviewWindow) {
+    #[cfg(windows)]
+    if let Ok(handle) = window.hwnd() {
+        use windows::Win32::Foundation::HWND;
+        use windows::Win32::Graphics::Dwm::{
+            DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DwmSetWindowAttribute,
+        };
+        let corners = DWMWCP_ROUND;
+        // SAFETY: the window exists, and the pointer refers to a live value of the size
+        // that is passed along.
+        let _ = unsafe {
+            DwmSetWindowAttribute(
+                HWND(handle.0),
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                (&raw const corners).cast(),
+                size_of_val(&corners) as u32,
+            )
+        };
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}

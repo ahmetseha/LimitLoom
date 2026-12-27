@@ -18,7 +18,7 @@ interface MeasurementSummaryProps {
 
 export function MeasurementSummary({ title, rows, note, action }: MeasurementSummaryProps) {
   return (
-    <section className="grid gap-2" aria-label={title}>
+    <section className="grid gap-2 border-b border-separator px-4 py-3" aria-label={title}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="m-0 text-body font-semibold">{title}</h2>
         {action}

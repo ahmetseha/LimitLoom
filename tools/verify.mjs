@@ -1,14 +1,15 @@
 // One reproducible check without network services, accounts or secrets.
 // `npm run check` runs everything except the browser tests and the installer.
 import { spawn } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { cargoEnvironment, root } from "./environment.mjs";
-import { prepareHelper } from "./helper.mjs";
 
 const env = cargoEnvironment();
+// `d:` and `D:` would load modules twice and break the unit tests.
+const project = realpathSync.native(root);
 const failed = [];
 
-function run(name, command, cwd = root) {
+function run(name, command, cwd = project) {
   const started = Date.now();
   return new Promise((resolve) => {
     const child = spawn(command, { cwd, env, shell: true });
@@ -36,12 +37,11 @@ function checkBundle() {
 
 const rust = `${root}/src-tauri`;
 await Promise.all([
-  // The app embeds the web files and the helper. Cargo commands lock their build folder.
+  // The app embeds the web files. Cargo commands lock their build folder.
   (async () => {
     await run("types and production build", "npm run build");
     if (failed.length > 0) return;
     checkBundle();
-    prepareHelper(env, false);
     await run("rustfmt", "cargo fmt --all --check", rust);
     await run("clippy", "cargo clippy --locked --workspace --all-targets -- -D warnings", rust);
     await run("cargo test", "cargo test --locked --workspace", rust);

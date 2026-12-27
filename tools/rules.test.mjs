@@ -43,7 +43,6 @@ test("the display name is not part of the data or update identity", () => {
   const identifier = "studio.seha.limitloom";
   const config = json("src-tauri/tauri.conf.json");
   assert.equal(config.identifier, identifier);
-  assert.match(read("src-tauri/claude-bridge/src/lib.rs"), new RegExp(`APP_IDENTIFIER: &str = "${identifier}"`));
   assert.equal(config.productName, json("src/brand.json").name);
   // The name reaches Rust in one variable, and only visible titles use it.
   const users = list("src-tauri", /\.rs$/).filter((path) => !path.includes("/target/") && read(path).includes('env!("BRAND_NAME")'));

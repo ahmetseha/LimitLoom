@@ -11,5 +11,5 @@ const TONES: Record<StatusTone, string> = {
 
 /** Always next to words that say the same. */
 export function StatusDot({ tone }: { tone: StatusTone }) {
-  return <span aria-hidden="true" className={cx("size-2 shrink-0 rounded-full border-2", TONES[tone])} />;
+  return <span aria-hidden="true" className={cx("size-1.5 shrink-0 -translate-y-px rounded-full border", TONES[tone])} />;
 }

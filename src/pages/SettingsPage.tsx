@@ -3,7 +3,7 @@ import brand from "@/brand.json";
 import { useAction, useAppState, useGateway } from "@/bridge/react";
 import { InlineNotice } from "@/design/molecules/InlineNotice";
 import { SettingsLayout } from "@/design/templates/SettingsLayout";
-import { ConnectionList } from "@/features/connections/ConnectionList";
+import { ConnectionExplanations, ConnectionList } from "@/features/connections/ConnectionList";
 import { AboutSettings } from "@/features/preferences/AboutSettings";
 import { AppearanceSettings } from "@/features/preferences/AppearanceSettings";
 import { GeneralSettings } from "@/features/preferences/GeneralSettings";
@@ -50,7 +50,12 @@ export function SettingsPage() {
       }
     >
       {section === "general" && <GeneralSettings run={run} />}
-      {section === "connections" && <ConnectionList run={run} sortable />}
+      {section === "connections" && (
+        <>
+          <ConnectionList run={run} sortable />
+          <ConnectionExplanations />
+        </>
+      )}
       {section === "appearance" && <AppearanceSettings run={run} />}
       {section === "notifications" && <NotificationSettings run={run} />}
       {section === "privacy" && <PrivacySettings run={run} />}

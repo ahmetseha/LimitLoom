@@ -1,21 +1,14 @@
 import { useEffect } from "react";
 import type { ProviderView } from "@/bridge/contract";
-import type { HelpLink } from "@/bridge/gateway";
 import { useAppState, useGateway } from "@/bridge/react";
 import { Button } from "@/design/atoms/Button";
 import { IconButton } from "@/design/atoms/IconButton";
 import { ConnectionRow, ConnectionTable } from "@/design/organisms/ConnectionRow";
 import { providerName, providerText } from "@/i18n/labels";
 import { useTexts } from "@/i18n/react";
-import { describeConnection, type Step } from "./describe";
-import { StatusLineGuide } from "./StatusLineGuide";
-import { useStatusLine } from "./useStatusLine";
+import { useConnection, type Run } from "./useConnection";
 
-type Run = (action: () => Promise<unknown>) => Promise<boolean>;
-
-/** Official page of each tool: installation and documentation. */
-const HELP: Record<string, HelpLink> = { codex: "codexDocs", "claude-code": "claudeStatusLineDocs", antigravity: "antigravityCli" };
-
+/** All tools with their next step. Used by the settings, the first run and the empty panel. */
 export function ConnectionList({ run, sortable = false }: { run: Run; sortable?: boolean }) {
   const { providers, preferences, preferencesVersion } = useAppState();
   const gateway = useGateway();
@@ -47,37 +40,17 @@ export function ConnectionList({ run, sortable = false }: { run: Run; sortable?:
 function Connection({ provider, run, onMoveUp }: { provider: ProviderView; run: Run; onMoveUp: (() => void) | undefined }) {
   const { t } = useTexts();
   const gateway = useGateway();
-  const { setup, reload } = useStatusLine(provider);
+  const { tone, text, step, next } = useConnection(provider);
   const { id } = provider.descriptor;
   const name = providerName(t, id);
-  const { step, guide, ...model } = describeConnection(provider, setup, t);
-  const help = HELP[id];
-
-  const connect = async () => {
-    await gateway.setConnectionEnabled(id, true);
-    await reload();
-  };
-  const steps: Record<Step, { label: string; action: () => Promise<unknown> }> = {
-    connect: { label: t("connections.connect"), action: connect },
-    signIn: { label: providerText(t, id, "signIn") ?? t("source.signIn"), action: () => gateway.signIn(id) },
-    cancel: { label: t("connections.cancel"), action: () => gateway.cancelSignIn(id) },
-    install: { label: t("connections.install"), action: async () => help && gateway.openLink(help) },
-    retry: { label: t("boot.retry"), action: () => gateway.restartConnection(id) },
-  };
-  const next = step && steps[step];
-
   return (
     <ConnectionRow
       name={name}
-      {...model}
+      tone={tone}
+      text={text}
       reorder={onMoveUp && <IconButton icon="up" label={t("connections.moveUp", { provider: name })} onPress={onMoveUp} />}
       actions={
         <>
-          {step === "install" && (
-            <Button variant="quiet" title={name} onPress={() => void run(() => (provider.enabled ? gateway.restartConnection(id) : gateway.detectInstallations()))}>
-              {t("connections.detect")}
-            </Button>
-          )}
           {provider.enabled && step !== "cancel" && (
             <Button variant="quiet" title={name} onPress={() => void run(() => gateway.setConnectionEnabled(id, false))}>
               {t("connections.disconnect")}
@@ -85,32 +58,31 @@ function Connection({ provider, run, onMoveUp }: { provider: ProviderView; run: 
           )}
           {next && (
             // Several tools can be connected, so every button says which one it is for.
-            <Button variant={step === "cancel" ? "secondary" : "primary"} title={name} onPress={() => void run(next.action)}>
+            <Button variant={step === "signIn" ? "primary" : "secondary"} title={name} onPress={() => void run(next.action)}>
               {next.label}
             </Button>
           )}
         </>
       }
-      moreLabel={t("connections.how")}
-      more={
-        <>
-          <p>{providerText(t, id, "explanation")}</p>
-          {setup && <p className="text-small text-muted select-text">{t("connections.settingsFile", { file: setup.settingsFile })}</p>}
-          {setup && provider.enabled && (
-            <div className="grid justify-items-start gap-2">
-              <p className="text-small text-muted">{t("connections.restartHint")}</p>
-              <Button onPress={() => void run(() => gateway.restartConnection(id))}>{t("connections.restart")}</Button>
-            </div>
-          )}
-          {help && (
-            <Button variant="quiet" title={name} onPress={() => void run(() => gateway.openLink(help))}>
-              {t("connections.help")}
-            </Button>
-          )}
-        </>
-      }
-    >
-      {setup && guide && <StatusLineGuide snippets={setup[guide]} kind={guide} />}
-    </ConnectionRow>
+    />
+  );
+}
+
+/** What happens behind the buttons, for those who want to know. */
+export function ConnectionExplanations() {
+  const { t } = useTexts();
+  const { providers } = useAppState();
+  return (
+    <details>
+      <summary className="w-fit rounded-control text-muted hover:text-ink">{t("connections.how")}</summary>
+      <dl className="m-0 grid gap-3 pt-3">
+        {providers.map(({ descriptor: { id } }) => (
+          <div key={id}>
+            <dt className="font-semibold">{providerName(t, id)}</dt>
+            <dd className="m-0 text-muted">{providerText(t, id, "explanation")}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

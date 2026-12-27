@@ -15,7 +15,5 @@
   "limit.secondary": "ikincil limit",
   "alerts.low": "{provider}: {limit} azaldı.",
   "alerts.critical": "{provider}: {limit} kritik seviyede.",
-  "alerts.exhausted": "{provider}: {limit} tükendi.",
-  "terminal.fiveHour": "5 sa: %{value} kaldı",
-  "terminal.sevenDay": "7 g: %{value} kaldı"
+  "alerts.exhausted": "{provider}: {limit} tükendi."
 }

@@ -29,7 +29,6 @@
     "copyright": "Copyright (c) 2026 Seha Studio",
     "shortDescription": "Local quota monitor for AI coding tools",
     "icon": ["icons/icon.png", "icons/icon.ico"],
-    "externalBin": ["binaries/limitloom-claude-bridge"],
     "windows": {
       "nsis": {
         "installMode": "currentUser",

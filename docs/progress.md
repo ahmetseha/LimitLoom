@@ -1,13 +1,13 @@
 # Progress
 
-Last update: 2026-12-23
+Last update: 2026-12-27
 
 | Stage | State |
 | --- | --- |
 | A Risk experiment | Done |
 | B Skeleton | Done |
 | C Codex | Done. Not tested with a signed-in account |
-| D Claude Code | Done. Not tested with a live session |
+| D Claude Code | Done, replaced on 2026-12-27 |
 | E Daily use | Done |
 | F Release candidate | Done locally: unsigned installer, upgrade, performance, CI workflow, documentation. CI has not run, because there is no remote repository |
 
@@ -20,6 +20,16 @@ Last update: 2026-12-23
 | Gemini through the Antigravity CLI | Done. Not tested with a signed-in account |
 | Panel, connections and first run redesigned | Done |
 | Cursor | Left out, see [decisions](decisions.md) |
+
+## Connections in the panel (2026-12-27)
+
+| Part | State |
+| --- | --- |
+| Claude Code: limits on request instead of the status line, sign-in from the app | Done. Not tested with a signed-in account |
+| Connect and sign in directly in the panel, with one press | Done |
+| Panel, connections and first run simplified, light window frame removed | Done |
+
+The version stays at 0.1.0 until the owner asks for a new one.
 
 Results and open points: [qa.md](qa.md). Before a release: [release-checklist.md](release-checklist.md).
 
