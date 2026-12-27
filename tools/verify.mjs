@@ -48,7 +48,7 @@ await Promise.all([
     await run("generated contract", "node tools/generate-types.mjs --check");
   })(),
   run("lint", "npm run lint"),
-  run("project rules", "node --test tools/rules.test.mjs"),
+  run("project rules", "node --test tools/rules.test.mjs tools/release.test.mjs"),
   run("unit tests", "npm test"),
 ]);
 

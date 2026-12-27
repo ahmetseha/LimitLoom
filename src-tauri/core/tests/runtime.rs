@@ -60,11 +60,7 @@ fn launch(root: &Path) -> App {
                 Discovery::new([binaries.clone()]),
                 &data,
             )),
-            Arc::new(ClaudeProvider::new(
-                [binaries],
-                &data,
-                Some(root.join("user/.claude")),
-            )),
+            Arc::new(ClaudeProvider::new([binaries], &data)),
         ],
         storage: SqliteStorage::open(&data).map(|storage| Box::new(storage) as Box<dyn Storage>),
         clock: Arc::new(SystemClock::default()),
@@ -372,21 +368,11 @@ mod inner {
     #[ignore = "started by its scenario"]
     fn claude_reads_and_signs_in() {
         let app = launch(&root());
-        // Left behind by an earlier build.
-        let user = app.root.join("user/.claude");
-        fs::create_dir_all(&user).unwrap();
-        let settings = user.join("settings.json");
-        fs::write(
-            &settings,
-            r#"{"statusLine":{"command":"C:/x/limitloom-claude-bridge.exe"}}"#,
-        )
-        .unwrap();
         assert!(!home().join("claude.log").exists(), "nothing runs unasked");
 
         claude("signed-out");
         app.enable("claude-code", true);
         app.wait("claude-code", |p| p.operation == Operation::SigningIn);
-        assert_eq!(fs::read_to_string(&settings).unwrap(), "{}");
         fs::write(home().join("browser"), "ok").unwrap();
         let provider = app.wait("claude-code", |p| !p.buckets.is_empty());
         assert_eq!(provider.status, ConnectionStatus::Ready);

@@ -2,7 +2,9 @@
   "name": "limitloom",
   "version": "0.1.0",
   "private": true,
+  "description": "Windows tray app that shows Codex, Claude Code and Gemini limits",
   "license": "MIT",
+  "repository": "github:ahmetseha/LimitLoom",
   "type": "module",
   "packageManager": "npm@11.21.3",
   "engines": {

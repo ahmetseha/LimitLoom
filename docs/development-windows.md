@@ -12,7 +12,7 @@
 
 `src-tauri/rust-toolchain.toml` pins the Rust version. rustup installs it on first use. Background: <https://v2.tauri.app/start/prerequisites/>.
 
-The Build Tools installer needs administrator rights. Without them, a GNU toolchain in the project folder works too: put `rustup`, `cargo` and `mingw64` into `.toolchain/` (ignored by git). `tools/environment.mjs` finds it for all npm scripts, `source tools/env.sh` for a Git Bash session. The first version was built this way. Release builds should use MSVC.
+The Build Tools installer needs administrator rights. Without them, a GNU toolchain in the project folder works too: put `rustup`, `cargo` and `mingw64` into `.toolchain/` (ignored by git). `tools/environment.mjs` finds it for all npm scripts, `source tools/env.sh` for a Git Bash session. Releases are built with MSVC.
 
 ## Commands
 

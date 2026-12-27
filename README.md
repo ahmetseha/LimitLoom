@@ -1,60 +1,98 @@
 # Limitloom
 
-A small Windows tray app that shows how much of your Codex, Claude Code and Gemini limits is left, and when they reset. It is local, open source and has no account, server or tracking.
+Limitloom is a Windows tray app that shows how much of your Codex, Claude Code and Gemini limits is left and when they reset. Click the icon, look, get back to work.
 
-Limitloom is not affiliated with OpenAI, Anthropic or Google. [Türkçe kısa başlangıç](docs/tr/baslangic.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
+  <img src="docs/images/panel-light.png" width="384" alt="The Limitloom panel with example values: Codex has 76% of its 5-hour limit and 64% of its 7-day limit left, Claude Code has 12% and 42%.">
+</picture>
 
-## Daily use
+It is free, has no account of its own and collects nothing. [Türkçe](README.tr.md)
 
-- Click the tray icon to open the panel, click it again or press Escape to close it. The icon gets a different badge when a limit is low or critical.
-- Each limit is one line with the time until its reset, the share that is left, and a meter.
-- Click a source to see all its limit groups, exact reset times and the source of the data.
-- The clock button starts a measurement. It marks the current values. The panel then shows the difference in percentage points until you finish. It sends no model request. Other sessions of the same account also change the difference.
-- Settings contain language (Turkish, English, German), theme (Windows, black, light), remaining or used percentages, order, alerts and quiet hours.
+## Download
 
-## What a connection needs
+**[Download Limitloom for Windows](https://github.com/ahmetseha/LimitLoom/releases/latest/download/Limitloom-Setup.exe)** (64-bit, about 5 MB)
 
-Press **Connect** next to a tool, in the panel or in Settings → Connections. If a sign-in is needed, the official page opens in your browser. The values appear as soon as you are done.
+1. Open `Limitloom-Setup.exe`. It installs for your user only and does not ask for administrator rights.
+2. Press **Connect** next to a tool you use. If you are not signed in to it, its official sign-in page opens in your browser.
+3. Click the Limitloom icon in the tray whenever you want to see your limits. Windows hides new icons behind the **^** arrow. Drag the icon onto the taskbar to keep it visible.
 
-| Source | Needs | How values arrive |
+Limitloom is made for Windows 11. It should also run on 64-bit Windows 10, but that is not tested. If the Microsoft WebView2 runtime is missing, the installer downloads it. Windows 11 already has it.
+
+### If Windows shows a warning
+
+The installer is not code signed yet, so Windows does not know its publisher.
+
+- **The browser says the file is not commonly downloaded:** choose **Keep**.
+- **"Windows protected your PC":** choose **More info**, then **Run anyway**.
+- **Smart App Control blocked the file:** there is no button to continue. This Windows 11 feature stops most unsigned programs. Please do not turn it off just for Limitloom.
+
+Download Limitloom only from this repository. To check a file first, compare its hash with the `.sha256` file on the [release page](https://github.com/ahmetseha/LimitLoom/releases/latest):
+
+```powershell
+Get-FileHash .\Limitloom-Setup.exe
+```
+
+With the GitHub CLI you can also confirm that the file was built from this source code by GitHub Actions:
+
+```powershell
+gh attestation verify .\Limitloom-Setup.exe --repo ahmetseha/LimitLoom
+```
+
+## What each tool needs
+
+| Tool | You need | Read |
 | --- | --- | --- |
-| Codex | Codex CLI or the official VS Code extension, and a ChatGPT sign-in. It signs in the same Codex that you use elsewhere | Limitloom starts `codex app-server` in the background and reads the sign-in type and the limits. An API key sign-in has no subscription limits |
-| Claude Code | Claude Code in the terminal or its official VS Code extension, and a Claude subscription | Limitloom starts Claude Code about every 5 minutes and asks it for the plan usage. No prompt is sent, and your hooks, plugins and MCP servers do not start |
-| Gemini | Google's [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli) (`agy`) 1.5.22 or newer, and a Google sign-in | Limitloom runs `agy usage --json` about every 5 minutes |
+| Codex | Codex CLI or the official VS Code extension, signed in with ChatGPT | Every 5 minutes, every minute while the panel is open |
+| Claude Code | Claude Code in the terminal or the official VS Code extension, with a Claude subscription | Every 5 minutes |
+| Gemini | Google's [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli) 1.5.22 or newer, with a Google sign-in | Every 5 minutes |
 
-The usage request of Claude Code belongs to Anthropic's published Agent SDK, which still marks it as experimental. If a new version changes it, Limitloom says that the version is not supported instead of guessing a value.
+Limitloom asks these programs for your limits. It sends no prompt, so reading does not use up your limits. API key accounts have no subscription limits and are not supported.
 
-Earlier builds added a status line to `~/.claude/settings.json`. Connecting Claude Code removes that entry and its backup copy. A status line of your own is never touched.
+The usage request of Claude Code comes from Anthropic's Agent SDK, which marks it as experimental. If a new version changes it, Limitloom tells you that the version is not supported. It does not guess a value.
 
-## Data
+## Features
 
-| Data | Where | How long |
+- **Tray icon** that changes its shape when a limit is low or critical
+- **Alerts**, if you turn them on: at 20%, at 5% and when a limit is used up, once per period, with quiet hours
+- **Measurement:** press the clock before a task and see afterwards how many percentage points it used
+- **Settings** for remaining or used values, order, light or black theme, and starting with Windows
+- **Languages:** English, Turkish and German
+
+## Privacy
+
+Limitloom has no server and no tracking. It goes online by itself for one thing only: when you press **Check for updates**, it asks GitHub for the latest version. The connected tools talk to their own providers.
+
+It never reads or stores conversations, prompts, passwords, cookies, tokens or sign-in files. You sign in on the provider's page, and the provider's own tool keeps the sign-in.
+
+| What is stored | Where | Until |
 | --- | --- | --- |
-| Settings, enabled connections with a random local id | `%LOCALAPPDATA%\studio.seha.limitloom\limitloom.db` | Until you clear it |
-| Alert records: connection id, limit, reset time, level | Same database | Until the period ends |
-| Limits and measurements | Memory | Until you quit |
-| Browser engine files of WebView2 | `%LOCALAPPDATA%\studio.seha.limitloom\EBWebView` | Until app data is deleted |
+| Settings and enabled connections | `%LOCALAPPDATA%\studio.seha.limitloom\limitloom.db` | You clear them |
+| Which alerts were already shown | The same file | The limit resets |
+| Limits and measurements | Memory only | You quit the app |
+| Files of the WebView2 browser engine | `%LOCALAPPDATA%\studio.seha.limitloom\EBWebView` | You delete the app data |
 
-Limitloom does not read or store conversations, prompts, passwords, cookies, tokens or sign-in files. A sign-in happens on the provider's page, and the provider's own tool keeps it. The connected tools talk to their own providers.
+## Update and remove
 
-## Disconnecting
+- **Update:** Settings → About → **Check for updates**. Limitloom installs an update only if its signature is valid.
+- **Disconnect a tool:** Settings → Connections. You stay signed in to the tool itself.
+- **Remove:** Windows Settings → Apps → Installed apps → Limitloom. Tick the box in the uninstaller to delete your settings too.
 
-- **One tool:** its process ends and the values disappear. You stay signed in to the tool itself.
-- **Everything:** Settings → Privacy → Clear local data. Your accounts stay unchanged.
+## Build it yourself
 
-## Alerts
+You need Node.js 24, Rust and the Microsoft C++ Build Tools. The [development guide](docs/development-windows.md) has the details.
 
-Alerts are off until you turn them on. There is one per limit, level and period, at 20 % and 5 % remaining by default and when a limit is used up. The first value after a start or a new period never alerts. Stale values never alert. Alerts during quiet hours are dropped, not collected. Without a known reset time, repeated alerts are only prevented until you quit.
+```powershell
+git clone https://github.com/ahmetseha/LimitLoom.git
+cd LimitLoom
+npm ci
+npm run tauri dev
+```
 
-## Install on Windows
+The app uses [Tauri](https://tauri.app), Rust and React. Start with the [architecture](docs/architecture.md). There are guides for adding [a tool](docs/adding-a-provider.md), [a language](docs/adding-a-language.md) or [a theme](docs/adding-a-theme.md).
 
-Requires 64-bit Windows 10 or 11. There is no public download yet. Build the installer as described in the [development guide](docs/development-windows.md). It installs for the current user and needs no administrator rights. The package is not signed yet, so Windows SmartScreen can warn. Updates are off in builds without an update address and key.
+Bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems [privately](SECURITY.md).
 
-## Development
+## License
 
-- [Development on Windows](docs/development-windows.md)
-- [Architecture](docs/architecture.md) and [decisions](docs/decisions.md)
-- Add [a provider](docs/adding-a-provider.md), [a language](docs/adding-a-language.md) or [a theme](docs/adding-a-theme.md)
-- [Contributing](CONTRIBUTING.md), [QA](docs/qa.md), [release checklist](docs/release-checklist.md)
-
-License: [MIT](LICENSE)
+[MIT](LICENSE). Limitloom is an independent project and is not affiliated with OpenAI, Anthropic or Google.

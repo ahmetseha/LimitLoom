@@ -5,5 +5,10 @@ target/
 test-results/
 playwright-report/
 src-tauri/gen/
-src-tauri/binaries/
+release/
 *.log
+# Never commit keys or local settings
+*.key
+*.key.pub
+*.pfx
+.env*

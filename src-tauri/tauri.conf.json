@@ -24,15 +24,14 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "Seha Studio",
+    "homepage": "https://github.com/ahmetseha/LimitLoom",
     "license": "MIT",
-    "licenseFile": "../LICENSE",
     "copyright": "Copyright (c) 2026 Seha Studio",
     "shortDescription": "Local quota monitor for AI coding tools",
     "icon": ["icons/icon.png", "icons/icon.ico"],
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "installerHooks": "installer/hooks.nsh",
         "languages": ["English", "Turkish", "German"],
         "displayLanguageSelector": false
       }

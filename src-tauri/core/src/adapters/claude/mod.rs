@@ -2,7 +2,6 @@
 //! and answers the usage request of Anthropic's published Agent SDK. That request reads
 //! the limits only: no prompt is sent. Checked signed out against 2.1.347 and 2.1.358.
 
-mod cleanup;
 mod usage;
 
 use std::path::{Path, PathBuf};
@@ -46,8 +45,6 @@ pub struct ClaudeProvider {
     /// Installation directories in order of preference.
     directories: Vec<PathBuf>,
     app_data: PathBuf,
-    /// Claude Code's own configuration.
-    configuration: Option<PathBuf>,
 }
 
 impl ClaudeProvider {
@@ -67,23 +64,16 @@ impl ClaudeProvider {
             .chain(extensions)
             .filter(|directory| Some(directory) != current.as_ref())
             .collect();
-        let configuration = std::env::var_os("CLAUDE_CONFIG_DIR")
-            .filter(|value| !value.is_empty())
-            .map(PathBuf::from)
-            .or_else(|| home.map(|home| home.join(".claude")));
-        Self::new(directories, app_data, configuration)
+        Self::new(directories, app_data)
     }
 
-    pub fn new(
-        directories: impl IntoIterator<Item = PathBuf>,
-        app_data: &Path,
-        configuration: Option<PathBuf>,
-    ) -> Self {
-        let absolute = |directory: &PathBuf| directory.is_absolute();
+    pub fn new(directories: impl IntoIterator<Item = PathBuf>, app_data: &Path) -> Self {
         Self {
-            directories: directories.into_iter().filter(absolute).collect(),
+            directories: directories
+                .into_iter()
+                .filter(|directory| directory.is_absolute())
+                .collect(),
             app_data: app_data.to_owned(),
-            configuration: configuration.filter(absolute),
         }
     }
 
@@ -122,7 +112,6 @@ impl Provider for ClaudeProvider {
     }
 
     fn connect(&self, context: SourceContext) -> Result<Box<dyn Source>, SourceFailure> {
-        cleanup::remove_status_line(&self.app_data, self.configuration.as_deref());
         self.cli()?
             .into_source("claude-client", context.events, read)
     }
@@ -165,7 +154,7 @@ mod tests {
         let native = npm.join("node_modules/@anthropic-ai/claude-code/bin/claude.exe");
         fs::create_dir_all(native.parent().unwrap()).unwrap();
         fs::write(npm.join("claude.cmd"), "").unwrap();
-        let provider = ClaudeProvider::new([PathBuf::from("."), npm], &root, None);
+        let provider = ClaudeProvider::new([PathBuf::from("."), npm], &root);
         assert!(!provider.is_installed());
         fs::write(&native, "").unwrap();
         assert_eq!(provider.find(), Some(native));

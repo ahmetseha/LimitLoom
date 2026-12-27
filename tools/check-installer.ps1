@@ -17,6 +17,9 @@ foreach ($file in 'limitloom.exe', 'uninstall.exe') {
     Assert-That (Test-Path (Join-Path $folder $file)) "$file is installed"
 }
 Assert-That (Test-Path $uninstall) 'the app can be removed in the Windows settings'
+# Names of imported libraries are plain text. A build computer has this one, a user may not.
+$program = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $folder 'limitloom.exe')))
+Assert-That (-not $program.Contains('VCRUNTIME140')) 'no Visual C++ package is needed'
 
 $app = Start-Process (Join-Path $folder 'limitloom.exe') '--autostart' -PassThru
 Start-Sleep 5

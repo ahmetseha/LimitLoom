@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-/** Browser tests of the production components on a fake core. The packaged app is checked separately (docs/qa.md). */
+/** Browser tests of the production components on a fake core. The packaged app is checked separately (docs/testing.md). */
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
