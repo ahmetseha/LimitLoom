@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule: { interval: monthly }
     groups: { npm: { patterns: ["*"] } }
+    ignore:
+      # typescript-eslint 8.77 does not support TypeScript 6.1 or later. Remove this when it does.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule: { interval: monthly }
