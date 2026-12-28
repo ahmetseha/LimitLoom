@@ -1,13 +1,13 @@
 # Limitloom
 
-Limitloom is a Windows tray app that shows how much of your Codex, Claude Code and Gemini limits is left and when they reset. Click the icon, look, get back to work.
+Limitloom is a free, open source Windows tray app that shows how much of your Codex, Claude Code and Gemini usage limits is left and when they reset. Click the icon, look, get back to work.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
   <img src="docs/images/panel-light.png" width="384" alt="The Limitloom panel with example values: Codex has 76% of its 5-hour limit and 64% of its 7-day limit left, Claude Code has 12% and 42%.">
 </picture>
 
-It is free, has no account of its own and collects nothing. [Türkçe](README.tr.md)
+It has no account of its own and collects nothing. [Türkçe](README.tr.md)
 
 ## Download
 
@@ -58,6 +58,18 @@ The usage request of Claude Code comes from Anthropic's Agent SDK, which marks i
 - **Measurement:** press the clock before a task and see afterwards how many percentage points it used
 - **Settings** for remaining or used values, order, light or black theme, and starting with Windows
 - **Languages:** English, Turkish and German
+
+## Questions
+
+**Which limits does it show?** The 5-hour and the 7-day limit, each with the time until it resets. If a provider reports separate limits for some models, they appear too.
+
+**Does it need an API key or my password?** No. It uses the sign-in of the tools on your PC.
+
+**Does it work with tools inside WSL?** No. It finds only tools that are installed in Windows itself.
+
+**Does it support Cursor or GitHub Copilot?** No, only Codex, Claude Code and Gemini. [Why Cursor is left out](docs/decisions.md).
+
+**Is there a version for macOS or Linux?** No.
 
 ## Privacy
 

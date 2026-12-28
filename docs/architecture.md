@@ -54,4 +54,4 @@ Codex is read every minute while the panel is visible, otherwise every 5 minutes
 
 ## Storage
 
-SQLite with numbered migrations in transactions (`core/src/adapters/storage`, `core/migrations`). It contains settings, connections and alert records. Limits and measurements are never written to it. The [README](../README.md#data) lists all files.
+SQLite with numbered migrations in transactions (`core/src/adapters/storage`, `core/migrations`). It contains settings, connections and alert records. Limits and measurements are never written to it. The [README](../README.md#privacy) lists all files.

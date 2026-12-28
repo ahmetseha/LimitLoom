@@ -1,6 +1,6 @@
 # Limitloom
 
-Limitloom; Codex, Claude Code ve Gemini limitlerinden ne kadar kaldığını ve ne zaman yenileneceğini Windows sistem tepsisinde gösterir. Ücretsizdir, kendi hesabı yoktur ve hiçbir veri toplamaz. [English](README.md)
+Limitloom; Codex, Claude Code ve Gemini kullanım limitlerinden ne kadar kaldığını ve ne zaman yenileneceğini Windows sistem tepsisinde gösteren ücretsiz ve açık kaynaklı bir uygulamadır. Kendi hesabı yoktur ve hiçbir veri toplamaz. [English](README.md)
 
 ## İndir ve kur
 
@@ -29,6 +29,18 @@ Limitloom’u yalnızca bu depodan indir.
 - **Gemini:** Google’ın [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli) aracı ve Google girişi.
 
 Limitloom limitleri bu programlara sorar. İstem göndermez, yani okuma limitinden harcamaz.
+
+## Sorular
+
+**Hangi limitleri gösterir?** 5 saatlik ve 7 günlük limiti, yenilenmelerine kalan süreyle birlikte. Sağlayıcı bazı modeller için ayrı limit bildirirse onlar da görünür.
+
+**API anahtarı veya parola ister mi?** Hayır. Bilgisayarındaki araçların girişini kullanır.
+
+**WSL içindeki araçlarla çalışır mı?** Hayır. Yalnızca doğrudan Windows’a kurulmuş araçları bulur.
+
+**Cursor veya GitHub Copilot desteği var mı?** Hayır, yalnızca Codex, Claude Code ve Gemini var.
+
+**macOS veya Linux sürümü var mı?** Hayır.
 
 ## Gizlilik
 

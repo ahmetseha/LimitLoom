@@ -68,11 +68,11 @@ An unsigned installer causes a SmartScreen warning in every version, because [re
 
 | Way | Cost | State |
 | --- | --- | --- |
-| [SignPath Foundation](https://signpath.org/terms) signs open source projects | Free | Needs a published release first, a "Code signing policy" section in the README, two-factor sign-in and a manual approval per release. Acceptance is not guaranteed. New signed files can still show a warning until they have a reputation |
+| [SignPath Foundation](https://signpath.org/terms) signs open source projects | Free | Needs a published release and a [verifiable reputation](https://signpath.org/terms) first, a "Code signing policy" section in the README, two-factor sign-in and a manual approval per release. Acceptance is not guaranteed. New signed files can still show a warning until they have a reputation |
 | [Microsoft Store](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/choose-distribution-path) as MSIX | Free signing | The only way without any SmartScreen warning. Needs an MSIX package, which this project does not build yet |
 | [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart) | From 9.99 USD a month | Only for individuals in the US and Canada and for organizations in listed countries |
 
-The plan is to publish the first release and then apply to SignPath. Once signing is active, sign the app and the installer **before** the update signature and the hash are created, and remove the warning section from both README files.
+The plan is to apply to SignPath once the project has users who can be seen from outside, such as stars, downloads and issues. Once signing is active, sign the app and the installer **before** the update signature and the hash are created, and remove the warning section from both README files.
 
 ## winget
 
