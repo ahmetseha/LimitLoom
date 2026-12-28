@@ -23,7 +23,7 @@ It works after the first release is published. Drafts and pre-releases are ignor
 1. **Update key.** Create it outside the repository, with a password:
 
    ```powershell
-   npm run tauri -- signer generate -w "$HOME\limitloom-update.key"
+   npx tauri signer generate -w "$HOME\limitloom-update.key"
    ```
 
    In the repository on GitHub, open Settings → Secrets and variables → Actions and add:
