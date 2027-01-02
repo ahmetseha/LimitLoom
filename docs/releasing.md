@@ -83,4 +83,4 @@ wingetcreate new https://github.com/ahmetseha/LimitLoom/releases/download/v0.1.0
 wingetcreate update SehaStudio.Limitloom --version 0.2.0 --urls https://github.com/ahmetseha/LimitLoom/releases/download/v0.2.0/Limitloom-Setup.exe --submit
 ```
 
-Mention `winget install SehaStudio.Limitloom` in the README only after Microsoft has accepted the entry.
+Microsoft accepted the first entry, 0.1.0, in January 2027, and the README files mention `winget install SehaStudio.Limitloom`. winget offers a new version only after its own pull request is merged, so run the `update` command after every release.

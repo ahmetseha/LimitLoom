@@ -13,7 +13,13 @@ It has no account of its own and collects nothing. [Türkçe](README.tr.md)
 
 **[Download Limitloom for Windows](https://github.com/ahmetseha/LimitLoom/releases/latest/download/Limitloom-Setup.exe)** (64-bit, about 5 MB)
 
-1. Open `Limitloom-Setup.exe`. It installs for your user only and does not ask for administrator rights.
+Or install it from a terminal with winget:
+
+```powershell
+winget install SehaStudio.Limitloom
+```
+
+1. If you downloaded the file, open `Limitloom-Setup.exe`. Limitloom installs for your user only and does not ask for administrator rights.
 2. Press **Connect** next to a tool you use. If you are not signed in to it, its official sign-in page opens in your browser.
 3. Click the Limitloom icon in the tray whenever you want to see your limits. Windows hides new icons behind the **^** arrow. Drag the icon onto the taskbar to keep it visible.
 

@@ -6,7 +6,13 @@ Limitloom; Codex, Claude Code ve Gemini kullanım limitlerinden ne kadar kaldı�
 
 **[Windows için Limitloom’u indir](https://github.com/ahmetseha/LimitLoom/releases/latest/download/Limitloom-Setup.exe)** (64 bit, yaklaşık 5 MB)
 
-1. `Limitloom-Setup.exe` dosyasını aç. Yalnızca senin kullanıcına kurulur, yönetici izni istemez.
+Ya da terminalden winget ile kur:
+
+```powershell
+winget install SehaStudio.Limitloom
+```
+
+1. Dosyayı indirdiysen `Limitloom-Setup.exe` dosyasını aç. Limitloom yalnızca senin kullanıcına kurulur, yönetici izni istemez.
 2. Kullandığın aracın yanındaki **Bağla** düğmesine bas. Giriş gerekiyorsa aracın resmî giriş sayfası tarayıcıda açılır.
 3. Limitlerini görmek için sistem tepsisindeki Limitloom simgesine tıkla. Windows yeni simgeleri **^** okunun arkasına gizler. Hep görünmesi için simgeyi görev çubuğuna sürükle.
 
